@@ -25,7 +25,7 @@ def fixture(seed=2026, count=2, *, weak_owner=1, near_boat=False, events=False, 
         for c in dep.crew:
             dep.deploy(weak if c.id==f"T{weak_owner}-1" else next(inland))
         dep.lock()
-        return Match(dep,rising_tide=tide,ocean_events=events,discoveries=False,creatures=False,shared_vessels=False,tactics=False,specializations=False),weak
+        return Match(dep,rising_tide=tide,ocean_events=events,discoveries=False,creatures=False,shared_vessels=False,tactics=False,specializations=False,catastrophe=False),weak
     raise AssertionError("Could not find fragile coast")
 
 

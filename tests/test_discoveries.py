@@ -193,7 +193,7 @@ class DiscoveryTests(unittest.TestCase):
         for _ in range(12):
             if m.finished:break
             complete_round(m)
-            self.assertEqual(set(m.discovery_history),m.tide.flooded)
+            self.assertEqual(set(m.discovery_history),m.tide.flooded-set(m.last_surge.submerged if m.last_surge else ()))
             self.assertTrue(set(m.pickups)<=m.tide.flooded)
             self.assertTrue(set(m.wreckage)<=m.tide.flooded)
             self.assertTrue(all(m.round <= exp for exp in m.wreckage.values()))

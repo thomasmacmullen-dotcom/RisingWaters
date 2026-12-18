@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.3-alpha8: Catastrophic Endgame
+
+- Introduce the Great Surge with a seeded hidden 45–60% flooding threshold and public stable, unstable and critical stages.
+- Trigger on either coastal collapse or natural flooding, then guarantee every unresolved expedition one complete final round.
+- Add prominent countdown warnings, terminal board transformation and result heading.
+- At the deadline, submerge remaining land, destroy boats, lose unresolved crew and invalidate unsecured treasure and supply pickups; preserve rescued crew, stations and deposits.
+- Add --no-catastrophe for gradual-flood practice; calm and classic modes disable the surge.
+- Validation: 224 engine tests; 2-, 3- and 4-team graphical tests. Desktop acceptance and balance evaluation remain pending. Cinematic effects are deferred.
+
 ## v0.3-alpha7-update3: Treasure Expeditions
 
 - P highlights adjacent rescue stations for a selected carrier. Clicking a station deposits all cargo for 1 AP, leaving the carrier aboard or swimming.

@@ -102,6 +102,10 @@ class Marine:
             self._creatures[cid] = Creature(cid,kind,coord,rng.choice(coord.neighbors()))
             occupied.add(coord)
 
+    def clear_after_surge(self):
+        self._creatures.clear()
+        self.enabled=False
+
     @property
     def creatures(self):
         return MappingProxyType(self._creatures)

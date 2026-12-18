@@ -10,6 +10,7 @@ from game.deployment import Deployment, DeploymentError, CREW_PER_TEAM
 from graphics.pieces import crew_piece, vessel_piece, cube
 from game.maneuver import Match, ManeuverError, ActionKind, VESSEL_CAPACITY
 from game.tide import TIDE_INTERVAL
+from game.catastrophe import SurgeStage
 from game.ocean import EventKind
 from game.equipment import EquipmentKind, EQUIPMENT_KEYS, EQUIPMENT_HINTS
 from graphics.ocean_visuals import event_mark
@@ -40,7 +41,7 @@ HEIGHT = {Terrain.SEA: 0, Terrain.LOWLAND: .32, Terrain.GRASSLAND: .72,
           Terrain.HIGHLAND: 1.16, Terrain.PEAK: 1.72, Terrain.STATION: .12}
 
 class IslandScene(Entity):
-    def __init__(self, seed, players=2, rising_tide=True, ocean_events=True, structured_turns=True, discoveries=True, creatures=True, shared_vessels=True, tactics=True, specializations=True, artifacts=True, **kwargs):
+    def __init__(self, seed, players=2, rising_tide=True, ocean_events=True, structured_turns=True, discoveries=True, creatures=True, shared_vessels=True, tactics=True, specializations=True, artifacts=True, catastrophe=True, **kwargs):
         super().__init__(**kwargs)
         self.players = players
         self.rising_tide = rising_tide
@@ -52,6 +53,7 @@ class IslandScene(Entity):
         self.tactics_enabled = tactics
         self.specializations_enabled=specializations
         self.artifacts_enabled=artifacts
+        self.catastrophe_enabled=catastrophe
         self.board_root = None
         self.visuals = {}
         self.selected = None
@@ -148,6 +150,13 @@ class IslandScene(Entity):
                              color=color.rgb32(237,248,244))
         self.status_text=Text(parent=self.hud_bottom,origin=(0,0),scale=.78,y=.018,
                               color=color.rgb32(255,215,130))
+        self.surge_banner=Entity(parent=self.hud_bottom,position=(0,.925,0),enabled=False)
+        Entity(parent=self.surge_banner,model='quad',scale=(.80,.081),
+               color=color.rgba32(64,23,35,245),z=.02)
+        self.surge_head=Text(parent=self.surge_banner,origin=(0,0),y=.021,scale=1.13,
+                             color=color.rgb32(255,171,140))
+        self.surge_detail=Text(parent=self.surge_banner,origin=(0,0),y=-.015,scale=.83,
+                               color=color.rgb32(255,245,230))
         self._place_hud()
 
     def _place_hud(self):
@@ -317,7 +326,10 @@ class IslandScene(Entity):
         self.count_text.text=f"{len(self.board.land)} land | {len(self.deployment.vessels)} boats | {len(self.board.stations)} stations"
         self.inspector.text="No tile selected.\nClick a hex to inspect it."
         self._set_inspector_identity(None)
-        self.tide_text.text="Rising tide enabled" if self.rising_tide else "Calm-water practice mode"
+        self.surge_banner.enabled=False
+        self.tide_text.color=color.rgb32(130,205,207)
+        self.tide_text.text=("Rising tide | Great Surge enabled" if self.rising_tide and self.structured_turns and self.catastrophe_enabled
+                             else "Rising tide enabled" if self.rising_tide else "Calm-water practice mode")
         self.ocean_header.text="OCEAN EVENTS"
         self.ocean_text.text="Forecast available when match starts." if self.ocean_events else "Ocean events disabled."
         self.last_event_text.text=""
@@ -593,7 +605,7 @@ class IslandScene(Entity):
     def _start_match(self):
         self.match=Match(self.deployment,rising_tide=self.rising_tide,ocean_events=self.ocean_events,
                          structured_turns=self.structured_turns, discoveries=self.discoveries, creatures=self.creatures_enabled,
-                         shared_vessels=self.shared_vessels,tactics=self.tactics_enabled,specializations=self.specializations_enabled,artifacts=self.artifacts_enabled)
+                         shared_vessels=self.shared_vessels,tactics=self.tactics_enabled,specializations=self.specializations_enabled,artifacts=self.artifacts_enabled,catastrophe=self.catastrophe_enabled)
         self.actor_id=None
         self.equipment_panel.enabled=True
         self.right_panel.scale_y=.80
@@ -669,6 +681,9 @@ class IslandScene(Entity):
 
     def _sync_pieces(self):
         match=self.match
+        for vid,root in self.vessel_visuals.items():
+            if vid not in match.vessels:
+                root.enabled=False
         for vessel in match.vessels.values():
             if vessel.id not in self.vessel_visuals:
                 self.vessel_visuals[vessel.id]=vessel_piece(self.visuals[vessel.coord],vessel)
@@ -741,6 +756,9 @@ class IslandScene(Entity):
         self._sync_creatures()
 
     def _sync_creatures(self):
+        for cid,root in self.creature_visuals.items():
+            if cid not in self.match.creatures:
+                root.enabled=False
         for creature in self.match.creatures.values():
             if creature.id not in self.creature_visuals:
                 self.creature_visuals[creature.id]=creature_piece(self.visuals[creature.coord],creature)
@@ -965,6 +983,36 @@ class IslandScene(Entity):
         return tuple(a for a in self.match.legal_actions(actor_id)
                      if (a.kind in WATER_ENTRY_ACTIONS)==self.abandon_mode)
 
+    def _refresh_surge_hud(self):
+        match=self.match
+        stage=match.surge_stage
+        palette={SurgeStage.STABLE:(130,205,207),SurgeStage.UNSTABLE:(249,208,106),
+                 SurgeStage.CRITICAL:(255,155,79),SurgeStage.WARNING:(255,103,98),
+                 SurgeStage.FINAL_ROUND:(255,103,98),SurgeStage.STRUCK:(255,103,98)}
+        self.tide_text.color=color.rgb32(*palette.get(stage,(130,205,207)))
+        if match.surge.enabled:
+            n=len(match.tide.flooded)
+            until=TIDE_INTERVAL-match.tide.completed_rounds%TIDE_INTERVAL
+            risk={SurgeStage.WARNING:"SURGE WARNING",SurgeStage.FINAL_ROUND:"FINAL ROUND",
+                  SurgeStage.STRUCK:"SURGE STRUCK"}.get(stage,stage.value.upper())
+            first=f"Tide {match.tide.level} | {n}/{len(match.board.land)} flooded"
+            second=f"{match.flooded_percent}% | {risk}"
+            if stage in (SurgeStage.STABLE,SurgeStage.UNSTABLE,SurgeStage.CRITICAL):
+                second+=f" | Rise: {until}r"
+            self.tide_text.text=first+"\n"+second
+        self.surge_banner.enabled=(stage in (SurgeStage.WARNING,SurgeStage.FINAL_ROUND,SurgeStage.STRUCK)
+                                   and (not match.finished or match.last_surge is not None))
+        if self.surge_banner.enabled:
+            self.surge_head.text=("THE GREAT SURGE" if stage is SurgeStage.STRUCK else "CATASTROPHE IMMINENT")
+            self.surge_detail.text=(
+                f"Final round begins next | Round {match.surge.final_round}" if stage is SurgeStage.WARNING else
+                f"FINAL ROUND {match.round} | Evacuate before round ends" if stage is SurgeStage.FINAL_ROUND else
+                "Island submerged | Banked treasure and rescued crew are safe")
+        if match.last_surge:
+            self.ocean_header.text="GREAT SURGE"
+            self.ocean_text.text=f"{len(match.last_surge.lost)} crew lost in surge.\n{len(match.last_surge.vessels)} vessels destroyed."
+            self.last_event_text.text="Rescue stations remain safe."
+
     def _refresh_match(self,message=""):
         match=self.match
         self._clear_highlights()
@@ -978,8 +1026,10 @@ class IslandScene(Entity):
             self.tide_text.text=f"Tide {tide.level} | {len(tide.flooded)}/{len(self.board.land)} flooded\nNext rise: {until} round(s)"
         else:
             self.tide_text.text="Calm-water practice mode"
+        self._refresh_surge_hud()
         if match.finished:
-            self.active_text.text=f"Evacuation complete.\n{match.rescued_count()} safe | {match.lost_count()} lost"
+            self.active_text.text=(("Great Surge struck." if match.last_surge else "Evacuation complete.")+
+                                   f"\n{match.rescued_count()} safe | {match.lost_count()} lost")
             self.active_text.color=color.rgb32(130,205,207)
             self.actor_id=None
         else:
@@ -1332,6 +1382,10 @@ class IslandScene(Entity):
                              f"{len(outcome.lost)} lost | {match.active_team.name}: Enter to move.")
                 else:
                     message=event.detail+". "+message
+            if match.last_surge:
+                message=f"THE GREAT SURGE: {len(match.last_surge.lost)} lost. Final results."
+            elif match.surge_stage is SurgeStage.FINAL_ROUND:
+                message=f"FINAL ROUND: {match.active_team.name}'s last turn. Enter: Maneuver."
             self._refresh_match(message)
         elif key=='o':
             self._show_scorecard()

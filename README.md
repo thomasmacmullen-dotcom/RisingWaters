@@ -1,13 +1,13 @@
 # Rising Waters
 
-**Version 0.3 Alpha 7 Update 3: Treasure Expeditions**
+**Version 0.3 Alpha 8: Catastrophic Endgame**
 
 [![Engine tests](https://github.com/thomasmacmullen-dotcom/RisingWaters/actions/workflows/tests.yml/badge.svg)](https://github.com/thomasmacmullen-dotcom/RisingWaters/actions/workflows/tests.yml)
 
 [Development roadmap](ROADMAP.md) | [Changelog](CHANGELOG.md) | [Acceptance checklist](docs/acceptance.md)
 
 Rising Waters is an original 3D island evacuation strategy game made in Python with Ursina.
-The island erodes and submerges during play, while predictable ocean events continually change navigation routes. Each expedition carries limited-use rescue equipment and competes for public rescue points and objective bonuses. Players can direct localized coastal erosion during a dedicated turn phase. Every submerged land hex reveals a hidden discovery that can change the rescue plan. Three roaming marine creatures add predictable tactical hazards and vessel hull damage. Competing expeditions share vessels through dynamic helms, cooperative maintenance, transfers and deliberate abandonment. Recoverable field notes introduce preparation abilities and defensive reactions. Six crew members per team share four specialized roles with distinct tactical strengths and can deliberately enter coastal water. Expeditions may excavate or salvage artifacts and earn extra points by delivering their cargo to rescue stations.
+The island erodes and submerges during play, while predictable ocean events continually change navigation routes. Each expedition carries limited-use rescue equipment and competes for public rescue points and objective bonuses. Players can direct localized coastal erosion during a dedicated turn phase. Ordinary submerged land hexes reveal hidden discoveries that can change the rescue plan. Three roaming marine creatures add predictable tactical hazards and vessel hull damage. Competing expeditions share vessels through dynamic helms, cooperative maintenance, transfers and deliberate abandonment. Recoverable field notes introduce preparation abilities and defensive reactions. Six crew members per team share four specialized roles with distinct tactical strengths and can deliberately enter coastal water. Expeditions may excavate or salvage artifacts and earn extra points by delivering their cargo to rescue stations. As flooding reaches a hidden critical threshold, the Great Surge gives every surviving expedition one final round to evacuate.
 
 ![A minority expedition servicing a contested vessel](docs/shared_helm_preview.png)
 
@@ -28,6 +28,53 @@ The island erodes and submerges during play, while predictable ocean events cont
 ![Immediately submerged coastal hex and stranded crew in the ocean activity phase](docs/coastal_submerged_preview.png)
 
 ![Crew specialization guide](docs/crew_guide_preview.png)
+
+## The Great Surge (Alpha 8)
+
+The Great Surge is an island-wide terminal emergency. It adds a deadline to
+treasure expeditions without removing the ordinary rescue, tide, movement or
+four-phase turn rules.
+
+| Island condition | Flooded land | Effect |
+|---|---|---|
+| Stable | 0–34% | Normal operations |
+| Unstable | 35–44% | Amber stability warning |
+| Critical | 45–60% (until trigger) | The hidden catastrophe threshold may be reached |
+| Warning | Threshold reached | Finish the current round; next round is the last |
+| Final round | One full round | Every unresolved team gets its usual turn |
+| Great Surge | End of final round | Terminal loss of all unresolved crew and vessels |
+
+The seed chooses an independent, hidden integer threshold from 45% to 60%.
+The HUD shows the flooded percentage (rounded down), risk stage, and public
+deadline after the trigger. Both player-selected collapse and round-end
+natural flooding count. A mid-round warning never ends the game before other
+teams have had their turn. A natural flood at the round boundary starts the
+full final round immediately. The deadline cannot be extended by later flooding.
+Fully resolved teams are skipped as usual; the game can finish early if all crew
+are rescued or lost before the scheduled surge.
+
+When the final round ends, the catastrophic flood submerges every remaining
+island hex and destroys all vessels. Everyone still aboard, swimming, or on
+land is lost; ordinary flotation and protective equipment cannot stop it.
+Unclaimed artifacts and supplies disappear, undelivered cargo earns nothing,
+and all rescue stations, previously evacuated crew and banked treasure remain
+safe. Normal scoring and tie-breaks determine the winner. No new supply or
+salvage opportunities spawn during the terminal flood.
+
+![Great Surge approaching](docs/surge_warning_preview.png)
+
+![Final round alert](docs/surge_final_round_preview.png)
+
+![Island after the Great Surge](docs/surge_board_preview.png)
+
+![Great Surge final standings](docs/surge_results_preview.png)
+
+The default, structured, rising-tide game enables the catastrophe. Use
+`--no-catastrophe` to practice the prior gradual-flood rules. Calm mode and
+classic turns automatically disable it. Forecast timing, visual effects and
+evacuation pacing will be evaluated in Beta 1. This first version uses a
+warning banner and immediate board transformation; cinematic waves, sound,
+and tremors are deferred.
 
 ## Expanded expedition roster (Alpha 7 Update 1)
 
@@ -72,7 +119,7 @@ coastal collapse can flood land earlier. To manually choose deployment, run
 
 Optional flags: `--seed 42`, `--players 2|3|4`, `--auto-deploy` (fill setup but wait to start),
 `--start` (fill and start), `--no-events` (keep both forms of erosion, disable ocean
-weather events, but still permit creatures), `--no-creatures` (disable mobile threats), `--no-discoveries` (keep phase structure and flooding without discoveries), `--no-tactics` (restore the Alpha 4 discovery distribution), `--no-specializations` (restore Alpha 5 crew abilities and movement), `--no-artifacts` (disable artifact recovery and scoring), `--legacy-vessels` (Alpha 3 open-helm rules, no direct transfers or voluntary abandonment), `--calm` (disable all flooding, weather and marine threats), and
+weather events, but still permit creatures), `--no-creatures` (disable mobile threats), `--no-discoveries` (keep phase structure and flooding without discoveries), `--no-tactics` (restore the Alpha 4 discovery distribution), `--no-specializations` (restore Alpha 5 crew abilities and movement), `--no-catastrophe` (retains gradual flooding without a terminal surge), `--no-artifacts` (disable artifact recovery and scoring), `--legacy-vessels` (Alpha 3 open-helm rules, no direct transfers or voluntary abandonment), `--calm` (disable all flooding, weather and marine threats), and
 `--classic-turns` (the v0.2 Alpha 4 turn flow, with automatic tide only and one Enter
 per turn). Structured turns are the default, including in calm mode.
 
@@ -454,9 +501,8 @@ The board and turn controls are paused while it is open.
 
 ### Winning and results
 
-A match ends when every crew member is rescued or lost, exactly as in earlier
-versions. The final results screen opens automatically on the last rescue or
-the final tide loss. The team with the highest total wins. Equal totals are
+A match ends when every crew member is rescued or lost, or when the Great
+Surge resolves the remaining crew. The final results screen opens automatically. The team with the highest total wins. Equal totals are
 ranked by the greater number of rescued crew; equal points and rescued counts
 share victory. A team with permanently deposited treasure can win even if no
 crew survives. If every team has zero points, nobody wins.
@@ -712,7 +758,7 @@ the selected hex. Tab cycles the selected boat and your own passengers.
 | Home | Reset camera | Reset camera |
 | Esc | Quit | Close scorecard, crew guide or field-note panel if open; otherwise quit |
 
-Restart clears placements, match progress, tide, event conditions, flooded terrain, discoveries, creature positions, hull damage, helm pennants, private surveys, specialty usage, recovered/expired/deposited artifacts, notes and equipment effects, clears scores and objectives, and restocks each team. No game saves yet.
+Restart clears placements, match progress, catastrophe countdown, tide, event conditions, flooded terrain, discoveries, creature positions, hull damage, helm pennants, private surveys, specialty usage, recovered/expired/deposited artifacts, notes and equipment effects, clears scores and objectives, and restocks each team. No game saves yet.
 
 ## Technical structure and testing
 
@@ -761,6 +807,7 @@ RisingWaters/
 │   ├── test_artifacts.py
 │   ├── test_hidden_artifacts.py
 │   ├── test_treasure_expeditions.py
+│   ├── test_catastrophe.py
 │   └── test_expanded_crew.py
 ├── docs/
 │   ├── acceptance.md
@@ -770,17 +817,17 @@ RisingWaters/
 
 Run: `python -m unittest discover -s tests -v`.
 
-All 215 engine tests passed, including eight new treasure-expedition cases
-and 207 regression tests. The structured-turn tests cover strict
+All 224 engine tests passed, including nine new catastrophic-endgame cases
+and 215 regression tests. The structured-turn tests cover strict
 phase transitions, eligibility/elevation, invalid targets, immediate stranding,
 flotation grace, jackets, boarding, no-target skips, round wrap, complete
 structured matches, and combined event/tide/occupancy invariants. The 2-, 3-
 and 4-team offscreen graphical smoke tests exercise prior gameplay in classic
 mode plus the new default turn phases, target previews, confirmation,
-immediate tile/crew synchronization, round advancement, reset, supply targeting, item recovery, boat spawning, wreckage markers, creature visualization, range, phase activation, hull strain and repair, shared-helm inspection, service-only access, transfers, deliberate abandonment and pennant updates, plus field-note recovery, panel and keyboard controls, Rally, Route Plan and Wreckage Clearance, plus the crew guide, private survey, reinforcement, medical aid, extended recovery, free repair, deliberate shore entry, and crew identity labels (including Tab cycling, camera motion, modal hiding, resolved crew, reset), hidden deployment, discovery on movement, persistent artifact markers, collection, cargo display, evacuation scoring, treasure deposit targeting, banked points, continued sailing, hidden-site flooding and reset, and individually numbered Scout labels across all six crew slots. Use `python main.py --players 4 --smoke-test` with a functioning graphics
+immediate tile/crew synchronization, round advancement, reset, supply targeting, item recovery, boat spawning, wreckage markers, creature visualization, range, phase activation, hull strain and repair, shared-helm inspection, service-only access, transfers, deliberate abandonment and pennant updates, plus field-note recovery, panel and keyboard controls, Rally, Route Plan and Wreckage Clearance, plus the crew guide, private survey, reinforcement, medical aid, extended recovery, free repair, deliberate shore entry, and crew identity labels (including Tab cycling, camera motion, modal hiding, resolved crew, reset), hidden deployment, discovery on movement, persistent artifact markers, collection, cargo display, evacuation scoring, treasure deposit targeting, banked points, continued sailing, hidden-site flooding and reset, catastrophe warning and final round, terminal board/scorecard synchronization, and individually numbered Scout labels across all six crew slots. Use `python main.py --players 4 --smoke-test` with a functioning graphics
 environment (Linux headless EGL may need `EGL_PLATFORM=surfaceless`).
 Desktop interaction still needs manual acceptance testing.
 
 ## Next milestone
 
-**v0.3 Alpha 8: Catastrophic Endgame.** Introduce a climactic island-wide emergency, followed by Beta 1 balancing and acceptance testing.
+**v0.3 Beta 1: Gameplay Balancing.** Evaluate full-match pacing, treasure and rescue incentives, roles, vessels, and catastrophe timing.
