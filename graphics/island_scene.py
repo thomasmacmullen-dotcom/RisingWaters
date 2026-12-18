@@ -545,6 +545,9 @@ class IslandScene(Entity):
             elif tile.terrain is Terrain.STATION:
                 count=sum(c.evacuated_at==coord for c in self.match.crew.values())
                 lines.append(f"Rescued here: {count}")
+                if self.match.artifacts_enabled:
+                    lines.append("P: deposit from adjacent crew")
+                    lines.append("Move here: permanent evacuation")
         if self.match is not None:
             creature=self.match.creature_at(coord)
             if creature:
@@ -579,7 +582,7 @@ class IslandScene(Entity):
         if self.match is not None and identity and self.match.artifacts_enabled:
             cargo=self.match.artifact_cargo(identity.id)
             cap=self.match.artifact_capacity(identity.id)
-            extra.append(f"Cargo: {len(cargo)}/{cap} | {self.match.artifact_value(identity.id)} pts if safe")
+            extra.append(f"Cargo: {len(cargo)}/{cap} | {self.match.artifact_value(identity.id)} unsecured pts")
             extra+= [f"  {item.kind.label}" for item in cargo]
         lines[2:2]=extra
         # Dense artifact/passenger details must stay above the fixed terrain legend.
@@ -894,7 +897,7 @@ class IslandScene(Entity):
             elif phase is TurnPhase.PREPARATION:
                 line2="I: crew guide | V: forecast | M: marine range | R/N/2/3/4 twice: reset"
         if match.artifacts_enabled and phase is TurnPhase.MANEUVER:
-            line2=line2.replace("G: recover","G: supplies")+" | J: artifact"
+            line2=line2.replace("G: recover","G: supplies").replace("V: weather","V: forecast")+" | J: treasure | P: deposit"
         self.controls.text=(line1+"\n"+line2+"\n"
                             "WASD: pan   |   Arrows: orbit / tilt   |   Scroll: zoom   |   Home: camera   |   Esc: quit")
 
@@ -1037,8 +1040,10 @@ class IslandScene(Entity):
             else:
                 name=f"Vessel {self.actor_id}"
             if self.artifact_mode:
-                targets=match.artifact_targets(self.actor_id)
-                self.actor_text.text=f"Artifact: {name}\n{len(targets)} site(s) | 1 AP"
+                depositing=self.artifact_mode=="deposit"
+                targets=match.deposit_targets(self.actor_id) if depositing else match.artifact_targets(self.actor_id)
+                self.actor_text.text=(f"Deposit: {name}\n{len(targets)} station(s) | 1 AP" if depositing
+                                      else f"Artifact: {name}\n{len(targets)} site(s) | 1 AP")
                 for coord in targets:
                     self.action_markers.append(Entity(parent=self.board_root,model=selection_ring(.89,.13),
                         position=self.visuals[coord].position+Vec3(0,.042,0),color=color.rgb32(*ARTIFACT_TARGET),double_sided=True))
@@ -1070,6 +1075,8 @@ class IslandScene(Entity):
                     self.actor_text.text=f"Selected: {name} | H: {match.repair_cost(vessel.id)} AP\nHull {vessel.hull_strain}/2 | {len(actions)} moves"
                 else:
                     self.actor_text.text=f"Selected: {name}\n{len(actions)} reachable destination(s)"
+                    if match.deposit_targets(self.actor_id):
+                        self.actor_text.text=f"Selected: {name}\nP: deposit | Click station: evacuate"
             if self.actor_id==match.route_target and not (self.salvage_mode or self.specialty_mode or self.abandon_mode or self.artifact_mode):
                 self.actor_text.text=f"Selected: {name}\nRoute: next costly move -1 AP"
             for action in actions:
@@ -1125,7 +1132,8 @@ class IslandScene(Entity):
             return
         if self.artifact_mode and self.actor_id is not None:
             try:
-                message=match.recover_artifact(self.actor_id,coord)
+                message=(match.deposit_artifacts(self.actor_id,coord) if self.artifact_mode=="deposit"
+                         else match.recover_artifact(self.actor_id,coord))
             except ManeuverError as exc:
                 self._refresh_match(str(exc))
                 return
@@ -1228,19 +1236,33 @@ class IslandScene(Entity):
         self.pending_reset=None
         if key=='i':
             self._show_roles()
+        elif key=='p':
+            self.salvage_mode=self.specialty_mode=self.abandon_mode=False
+            if self.artifact_mode=="deposit":
+                self.artifact_mode=False
+                self._refresh_match("Deposit targeting cancelled.")
+            else:
+                self.artifact_mode=False
+                error=match.deposit_error(self.actor_id)
+                if error:
+                    self._refresh_match(error)
+                else:
+                    self.artifact_mode="deposit"
+                    self._refresh_match("P: click a gold station to deposit all cargo (1 AP); crew stays aboard or swimming.")
         elif key=='j':
             self.salvage_mode=self.specialty_mode=self.abandon_mode=False
-            if self.artifact_mode:
+            if self.artifact_mode=="recover":
                 self.artifact_mode=False
                 self._refresh_match("Artifact targeting cancelled.")
             else:
+                self.artifact_mode=False
                 error=match.artifact_error(self.actor_id,choosing=True)
                 if error:
                     self._refresh_match(error)
                 elif not match.artifact_targets(self.actor_id):
                     self._refresh_match("No known artifact within excavation or salvage range.")
                 else:
-                    self.artifact_mode=True
+                    self.artifact_mode="recover"
                     self._refresh_match("J: click a pale-gold artifact target. 1 AP; J cancels.")
         elif key=='k':
             self.artifact_mode=False
@@ -1465,7 +1487,7 @@ class IslandScene(Entity):
                 self.click_tile(coord)
         elif key=='i':
             self._show_roles()
-        elif key in ('space','backspace','f','enter','tab','c','v','o','g','h','m','b','t','k','j',*EQUIPMENT_KEYS):
+        elif key in ('space','backspace','f','enter','tab','c','v','o','g','h','m','b','t','k','j','p',*EQUIPMENT_KEYS):
             if self.match is None:
                 self._setup_action(key)
             else:

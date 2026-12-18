@@ -1,4 +1,4 @@
-# Rising Waters v0.3 Alpha 7 Update 2 acceptance checklist
+# Rising Waters v0.3 Alpha 7 Update 3 acceptance checklist
 
 Open the ZIP with your working Python 3.12+ environment; run `python main.py --players 2 --start`.
 The default seed is 2026. Use a separate test run for long loss/terminal testing. Run the existing tide regression checklist with `--no-events` when exact calm-water positions are needed; then test the new ocean conditions without this flag.
@@ -222,7 +222,7 @@ Start a fresh match. For controlled rescue experiments, launch with
 | S13 | Finish by rescuing the last unresolved member or let final stranded members be lost | Results automatically opens; finished state cannot be changed by movement/equipment/end turn. |
 | S14 | Compare ranks | Highest total wins; equal totals ordered by safe count, then shared rank if still tied. |
 | S15 | Rescue one Scout per team and allow remaining members to be lost | Tie at 3 points and 1 crew each; shared victory. |
-| S16 | Let every crew member be lost without rescues | No successful rescues, no winner. |
+| S16 | Let every crew member be lost without rescues or deposits | Zero scores, no winner. |
 | S17 | Review board, then press O | Finished board remains inspectable; final results reopen unchanged. |
 | S18 | Choose New expedition on final results | Same island seed, fresh setup; new match has zero scores, objective progress and full starting inventory. |
 
@@ -405,3 +405,23 @@ for a baseline comparison; Windows desktop interaction and balance are pending.
 - PASS: 207 engine tests (8 new hidden-treasure cases; 199 regression).
 - PASS: complete offscreen graphical smoke suite with 2, 3 and 4 teams, including hidden setup, actual Scout discovery, persistent marker and previously hidden site flooding.
 - PENDING: manual Windows/PyCharm playtesting and balance feedback.
+
+
+## Alpha 7 Update 3: Treasure Expeditions
+
+| ID | Test | Expected result |
+|---|---|---|
+| D01 | Recover treasure; bring passenger on a vessel adjacent to rescue station; select passenger with Tab | P highlights the adjacent station; vessel selection alone cannot deposit |
+| D02 | P, then click station | Costs 1 AP; banks all cargo, capacity clears, carrier and vessel stay in play; no rescue/bonus credit |
+| D03 | P again with empty cargo, click an invalid target, or cancel with P/C/Tab | No score, AP or location change from invalid/cancelled deposit |
+| D04 | Select the vessel and sail back, then disembark onto a vacant land hex | Deposited carrier remains active and may discover/recover new treasure |
+| D05 | Deliver repeated cargo loads; then evacuate normally by clicking a station | Each artifact scores once; final evacuation scores remaining cargo and crew/objectives |
+| D06 | Deposit with swimmer or minority passenger | Valid adjacent deposit; unchanged flotation/helm; no free movement |
+| D07 | Lose a carrier after depositing, including with new cargo aboard | Deposited points persist; new undelivered cargo scores nothing |
+| D08 | Complete with no survivors but positive deposits, or with no points | Highest score wins even without survivors; zero-point game has no winner |
+| D09 | Restart/new seed; use --no-artifacts or --classic-turns | Deposits cleared on reset, disabled in legacy modes |
+| D10 | Use Researcher with two artifacts, then repeat with --no-specializations | All carried artifacts deposit for 1 AP; +1 each only with specializations enabled |
+
+- PASS: 215 engine tests (8 new treasure-expedition cases and 207 regression).
+- PASS: offscreen graphical suite with 2, 3 and 4 teams, including deposit targeting, invalid selection, cancellation, scorecard, empty cargo and continued sailing.
+- PENDING: Windows/PyCharm interaction and game balance.

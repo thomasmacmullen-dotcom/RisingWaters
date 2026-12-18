@@ -1055,6 +1055,51 @@ def main():
             preview=args.screenshot.with_name(args.screenshot.stem+"_artifact_score"+args.screenshot.suffix)
             app.win.saveScreenshot(Filename.fromOsSpecific(str(preview.resolve())))
         view.input('o')
+        # Update 3: bank cargo without removing the carrier, then sail again.
+        view.rebuild(2026);view.input('f');view.input('enter');view.input('enter')
+        m=view.match;cid="T1-4"
+        h=next(h for h in m._artifacts.sites if m.crew_at(h) is None)
+        m._crew[cid]=replace(m.crew[cid],land=h)
+        m._discover_artifacts()
+        view._sync_pieces();view.click_tile(h);view.input('j');view.click_tile(h)
+        value=m.artifact_value(cid)
+        station,water=next((s.coord,n) for s in m.board.stations for n in s.coord.neighbors()
+                            if m.tide.is_water(n) and m.vessel_at(n) is None and m.crew_at(n) is None
+                            and not m._water_entry_blocked(n))
+        vid=next(iter(m.vessels))
+        m._vessels[vid]=replace(m.vessels[vid],coord=water)
+        m._crew[cid]=replace(m.crew[cid],land=None,vessel_id=vid)
+        view._sync_pieces();view.input('c');view.click_tile(water)
+        assert view.actor_id==vid
+        view.input('p');assert not view.artifact_mode and m.points==3
+        view.input('tab');assert view.actor_id==cid
+        view.input('p');assert view.artifact_mode=="deposit" and view.action_markers
+        assert station in m.deposit_targets(cid)
+        if args.screenshot:
+            for _ in range(4):
+                app.taskMgr.step();app.graphicsEngine.renderFrame()
+            preview=args.screenshot.with_name(args.screenshot.stem+"_deposit_target"+args.screenshot.suffix)
+            app.win.saveScreenshot(Filename.fromOsSpecific(str(preview.resolve())))
+        view.click_tile(h)
+        assert view.artifact_mode=="deposit" and m.points==3 and m.artifact_cargo(cid)
+        view.input('p');assert not view.artifact_mode
+        view.input('p');view.click_tile(station)
+        assert not view.artifact_mode and m.points==2 and not m.artifact_cargo(cid)
+        assert m.crew[cid].vessel_id==vid and m.rescued_count()==0
+        assert m.score(m.teams[0]).artifact_points==value and "Cargo: 0/2" in view.inspector.text
+        assert not view.crew_identity.role_tags[cid].label.text.endswith("[1]")
+        view.input('o')
+        assert view.scorecard.rows[0][-1].text==f"+{value}"
+        if args.screenshot:
+            for _ in range(4):
+                app.taskMgr.step();app.graphicsEngine.renderFrame()
+            preview=args.screenshot.with_name(args.screenshot.stem+"_deposit_score"+args.screenshot.suffix)
+            app.win.saveScreenshot(Filename.fromOsSpecific(str(preview.resolve())))
+        view.input('o');view.input('p');assert not view.artifact_mode and m.points==2
+        view.input('tab');assert view.actor_id==vid
+        dest=next(a.destination for a in m.legal_actions(vid) if a.kind==ActionKind.SAIL)
+        view.click_tile(dest)
+        assert m.location(cid)==dest and not m.crew[cid].resolved and m.score(m.teams[0]).artifact_points==value
         h,_=hidden_site_deployment()
         m=view.match
         assert h in m.tide.coastal_targets()
