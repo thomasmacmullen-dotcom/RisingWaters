@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.3-alpha7-update3: Treasure Expeditions
+
+- P highlights adjacent rescue stations for a selected carrier. Clicking a station deposits all cargo for 1 AP, leaving the carrier aboard or swimming.
+- Deposits permanently bank treasure and free cargo capacity without granting crew or objective points; ordinary station movement still evacuates.
+- Repeated collection and delivery trips are possible. Deposits survive later crew loss; deposited points can determine victory even without survivors.
+- Retain Researcher bonuses, capacity, hidden treasure rules and existing movement, fleet and tide mechanics.
+- Update the HUD, crew guide, documentation and acceptance checklist.
+- Validation: 215 engine tests and 2-, 3- and 4-team offscreen graphical smoke tests. Desktop playtesting and full balance acceptance remain pending.
+
 ## v0.3-alpha7-update2: Hidden Treasures
 
 - Conceal all twelve seeded treasure sites throughout deployment, including tile inspection.

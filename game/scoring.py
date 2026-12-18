@@ -1,4 +1,4 @@
-"""Public, deterministic expedition scoring, derived from resolved crew states.
+"""Public, deterministic expedition scoring from rescues and permanent treasure deposits.
 
 No score is stored or incremented by UI events. A rescue is worth points only
 when the member reaches an offshore station. Every team pursues the same
@@ -86,7 +86,7 @@ class MatchResults:
     winners: tuple[Team, ...]
 
 
-def score_team(team: Team, states: Iterable["CrewState"], cargo=None, researcher_bonus=False) -> TeamScore:
+def score_team(team: Team, states: Iterable["CrewState"], cargo=None, researcher_bonus=False, deposited=None) -> TeamScore:
     own = tuple(s for s in states if s.crew.team == team)
     safe = tuple(s for s in own if s.rescued)
     roles = {s.crew.role for s in safe}
@@ -100,9 +100,12 @@ def score_team(team: Team, states: Iterable["CrewState"], cargo=None, researcher
     objectives = tuple(ObjectiveProgress(o, min(count, o.target))
                        for o, count in zip(OBJECTIVES, counts))
     cargo=cargo if cargo is not None else {}
-    secured=sum(len(cargo.get(s.crew.id,())) for s in safe)
+    deposited=deposited if deposited is not None else {}
+    secured_by_crew=[(s, deposited.get(s.crew.id,())+
+                      (cargo.get(s.crew.id,()) if s.rescued else ())) for s in own]
+    secured=sum(len(items) for s,items in secured_by_crew)
     artifact_points=sum(a.kind.points+int(researcher_bonus and s.crew.role=="Researcher")*RESEARCHER_BONUS
-                        for s in safe for a in cargo.get(s.crew.id,()))
+                        for s,items in secured_by_crew for a in items)
     carried=sum(len(cargo.get(s.crew.id,())) for s in own if not s.resolved)
     return TeamScore(team, len(safe), sum(s.lost for s in own),
                      sum(RESCUE_VALUES[s.crew.role] for s in safe), objectives,
@@ -124,7 +127,7 @@ def rank_scores(scores: Iterable[TeamScore]) -> tuple[Standing, ...]:
 
 
 def final_results(standings: tuple[Standing, ...]) -> MatchResults:
-    # All-lost games are failures, not zero-point shared victories.
+    # Zero-point all-lost games fail; permanently banked treasure can win even without survivors.
     winners = tuple(row.score.team for row in standings
-                    if row.rank == 1 and row.score.rescued > 0)
+                    if row.rank == 1 and row.score.total > 0)
     return MatchResults(standings, winners)

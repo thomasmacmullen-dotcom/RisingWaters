@@ -1,6 +1,6 @@
 # Rising Waters
 
-**Version 0.3 Alpha 7 Update 2: Hidden Treasures**
+**Version 0.3 Alpha 7 Update 3: Treasure Expeditions**
 
 [![Engine tests](https://github.com/thomasmacmullen-dotcom/RisingWaters/actions/workflows/tests.yml/badge.svg)](https://github.com/thomasmacmullen-dotcom/RisingWaters/actions/workflows/tests.yml)
 
@@ -84,7 +84,7 @@ and contextual controls are displayed on the board.
 | Phase | What the player does | Completion |
 |---|---|---|
 | 1. Preparation | Inspect crew, equipment and forecast. Play one held Preparation note or configure defensive notes. No moves or equipment use yet. | Enter begins Maneuver |
-| 2. Maneuver | Spend up to four action points (five with Rally Orders) on movement, boarding, rescue, gear, supply and artifact recovery, vessel repair, transfers, deliberate water entry and crew specialties. Unused AP are forfeited when leaving. | Enter begins Coastal Collapse |
+| 2. Maneuver | Spend up to four action points (five with Rally Orders) on movement, boarding, rescue, gear, supply and artifact recovery, treasure deposits, vessel repair, transfers, deliberate water entry and crew specialties. Unused AP are forfeited when leaving. | Enter begins Coastal Collapse |
 | 3. Coastal Collapse | Select one eligible coastal hex and confirm a point of structural damage. | Click highlighted hex, then Enter; if none exist, Enter skips |
 | 4. Ocean Activity | Review the next creature, weather forecast and collapse outcome. | Enter activates one creature and advances to next team; normal tide and drift resolve only at round wrap |
 
@@ -335,7 +335,7 @@ has specialized artifact recovery abilities, described below.
 
 ![Scout survey targeting](docs/crew_specialty_preview.png)
 
-## Treasure and artifact recovery (Alpha 7 Update 2)
+## Treasure and artifact recovery (Alpha 7 Update 3)
 
 Twelve unique artifacts are distributed during procedural island generation,
 with the same sites for the same seed. Four of each type prefer their respective
@@ -368,8 +368,22 @@ deployment locks, all starting positions are explored simultaneously.
    vessel and press Tab until the desired crew member is selected.
 2. Press **J** to highlight recoverable sites with pale-gold rings.
 3. Click a highlighted site. Recovery costs **1 AP**. J or C cancels.
-4. Transport the carrier to a rescue station. Only safe evacuation banks the
-   artifact points. Carried artifacts are lost if their carrier is lost.
+4. Bring the carrier adjacent to a rescue station, aboard a boat or swimming.
+   Select the carrier (Tab cycles boat passengers). Choose one of two actions:
+   - **P**, then click the gold-highlighted station: deposit all carried artifacts
+     for 1 AP, immediately secure the points, empty cargo and remain in play.
+     P or C cancels targeting. The crew stays on the vessel or in the water,
+     with unchanged flotation, and can return to explore using ordinary
+     movement, sailing and disembarking actions.
+   - Click the station in normal movement mode: permanently evacuate for 1 AP,
+     banking remaining cargo and awarding crew rescue points and objectives.
+
+Deposits award no crew rescue points or rescue objectives, and do not grant a
+safe haven or restore flotation. Secured treasure cannot be lost even if the
+original carrier later perishes. Undeposited cargo is lost with a lost carrier.
+A Researcher retains the +1 bonus per secured artifact on either delivery path.
+Multiple trips are permitted while the character survives; each artifact can
+only be secured once.
 
 Ordinary crew carry one artifact and excavate only the site they stand on.
 The Researcher carries two, can excavate from adjacent dry land, and earns
@@ -395,9 +409,14 @@ ordinary discovery and cargo rules and earn no artifact bonus.
 
 ![Scorecard with secured artifact points](docs/artifact_score_preview.png)
 
+![Deposit targeting from a rescue vessel](docs/deposit_target_preview.png)
+
+![Scorecard after depositing treasure without evacuating](docs/deposit_score_preview.png)
+
 ## Expedition scoring
 
-Only crew who actually reach a rescue station award points. Boarding a vessel,
+Only crew who permanently evacuate award crew rescue points. Treasure deposits
+award artifact points independently. Boarding a vessel,
 swimming, using equipment, and surviving on the island do not count as evacuation.
 Crew values are public; inspect a crew or select a vessel to see its passengers'
 values. The left HUD shows each team's live total and safe/lost counts.
@@ -439,7 +458,8 @@ A match ends when every crew member is rescued or lost, exactly as in earlier
 versions. The final results screen opens automatically on the last rescue or
 the final tide loss. The team with the highest total wins. Equal totals are
 ranked by the greater number of rescued crew; equal points and rescued counts
-share victory. If no one is rescued, nobody wins.
+share victory. A team with permanently deposited treasure can win even if no
+crew survives. If every team has zero points, nobody wins.
 
 Review board returns to the finished board without permitting further moves.
 Press O to reopen the final results. New expedition starts fresh deployment
@@ -648,6 +668,7 @@ to the earlier vessel rules.
 | Activate equipment | 1 | Valid selected actor, available item and AP |
 | Recover supplies | 1 | Eligible pickup within one hex, two for selected Researcher |
 | Recover artifact | 1 | J then select eligible excavation/salvage site; crew cargo space required |
+| Deposit treasure | 1 | P then click adjacent rescue station; bank all selected crew cargo without evacuating |
 | Crew specialty | 1 | K then select eligible target for Scout, Engineer or Medic |
 | Repair hull | 0–1 | Damaged vessel with own crew aboard, H; first repair free if own Engineer aboard |
 
@@ -672,6 +693,7 @@ the selected hex. Tab cycles the selected boat and your own passengers.
 | B | Not used | Toggle deliberate water-entry targeting (land crew or passenger) |
 | G | Not used | Toggle recovery targeting during Maneuver |
 | J | Not used | Toggle artifact recovery targeting |
+| P | Not used | Toggle treasure deposit targeting (adjacent station; remain in play) |
 | H | Not used | Repair selected staffed vessel (0–1 AP) |
 | I | Crew guide | Open/close crew guide |
 | K | Not used | Toggle selected crew specialty targeting |
@@ -690,7 +712,7 @@ the selected hex. Tab cycles the selected boat and your own passengers.
 | Home | Reset camera | Reset camera |
 | Esc | Quit | Close scorecard, crew guide or field-note panel if open; otherwise quit |
 
-Restart clears placements, match progress, tide, event conditions, flooded terrain, discoveries, creature positions, hull damage, helm pennants, private surveys, specialty usage, recovered/expired artifacts, notes and equipment effects, clears scores and objectives, and restocks each team. No game saves yet.
+Restart clears placements, match progress, tide, event conditions, flooded terrain, discoveries, creature positions, hull damage, helm pennants, private surveys, specialty usage, recovered/expired/deposited artifacts, notes and equipment effects, clears scores and objectives, and restocks each team. No game saves yet.
 
 ## Technical structure and testing
 
@@ -738,6 +760,7 @@ RisingWaters/
 │   ├── test_specializations.py
 │   ├── test_artifacts.py
 │   ├── test_hidden_artifacts.py
+│   ├── test_treasure_expeditions.py
 │   └── test_expanded_crew.py
 ├── docs/
 │   ├── acceptance.md
@@ -747,14 +770,14 @@ RisingWaters/
 
 Run: `python -m unittest discover -s tests -v`.
 
-All 207 engine tests passed, including eight new hidden-treasure cases
-and 199 regression tests. The structured-turn tests cover strict
+All 215 engine tests passed, including eight new treasure-expedition cases
+and 207 regression tests. The structured-turn tests cover strict
 phase transitions, eligibility/elevation, invalid targets, immediate stranding,
 flotation grace, jackets, boarding, no-target skips, round wrap, complete
 structured matches, and combined event/tide/occupancy invariants. The 2-, 3-
 and 4-team offscreen graphical smoke tests exercise prior gameplay in classic
 mode plus the new default turn phases, target previews, confirmation,
-immediate tile/crew synchronization, round advancement, reset, supply targeting, item recovery, boat spawning, wreckage markers, creature visualization, range, phase activation, hull strain and repair, shared-helm inspection, service-only access, transfers, deliberate abandonment and pennant updates, plus field-note recovery, panel and keyboard controls, Rally, Route Plan and Wreckage Clearance, plus the crew guide, private survey, reinforcement, medical aid, extended recovery, free repair, deliberate shore entry, and crew identity labels (including Tab cycling, camera motion, modal hiding, resolved crew, reset), hidden deployment, discovery on movement, persistent artifact markers, collection, cargo display, evacuation scoring, hidden-site flooding and reset, and individually numbered Scout labels across all six crew slots. Use `python main.py --players 4 --smoke-test` with a functioning graphics
+immediate tile/crew synchronization, round advancement, reset, supply targeting, item recovery, boat spawning, wreckage markers, creature visualization, range, phase activation, hull strain and repair, shared-helm inspection, service-only access, transfers, deliberate abandonment and pennant updates, plus field-note recovery, panel and keyboard controls, Rally, Route Plan and Wreckage Clearance, plus the crew guide, private survey, reinforcement, medical aid, extended recovery, free repair, deliberate shore entry, and crew identity labels (including Tab cycling, camera motion, modal hiding, resolved crew, reset), hidden deployment, discovery on movement, persistent artifact markers, collection, cargo display, evacuation scoring, treasure deposit targeting, banked points, continued sailing, hidden-site flooding and reset, and individually numbered Scout labels across all six crew slots. Use `python main.py --players 4 --smoke-test` with a functioning graphics
 environment (Linux headless EGL may need `EGL_PLATFORM=surfaceless`).
 Desktop interaction still needs manual acceptance testing.
 

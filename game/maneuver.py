@@ -16,7 +16,7 @@ from game.discoveries import (DiscoveryDeck, DiscoveryKind, DiscoveryOutcome, MA
 from game.marine import Marine, MarineOutcome, CreatureKind, MAX_HULL_STRAIN, REPAIR_COST
 from game.tactics import (TacticKind, PREPARATION_TACTICS, DEFENSIVE_TACTICS, HAND_LIMIT, DefenseOutcome)
 from game.specializations import TARGET_ABILITIES, ABILITY_COST
-from game.artifacts import ArtifactLedger, ARTIFACT_COST, DEFAULT_CAPACITY, RESEARCHER_CAPACITY, RESEARCHER_BONUS
+from game.artifacts import ArtifactLedger, ARTIFACT_COST, DEPOSIT_COST, DEFAULT_CAPACITY, RESEARCHER_CAPACITY, RESEARCHER_BONUS
 from game.scoring import TeamScore, Standing, MatchResults, score_team, rank_scores, final_results
 
 TURN_POINTS = 4
@@ -735,7 +735,42 @@ class Match:
             raise ManeuverError(error)
         item=self._artifacts.collect(actor_id,coord)
         self._points-=ARTIFACT_COST
-        return f"Recovered {item.kind.label} (1 AP). Cargo scores only on safe evacuation."
+        return f"Recovered {item.kind.label} (1 AP). Deposit at a station (P) or evacuate to score."
+
+    def _deposit_stations(self, actor_id):
+        # Deposit and permanent evacuation share the same physical approach.
+        # Depositing never moves the crew, changes helm or resets flotation.
+        return tuple(a.destination for a in self.legal_actions(actor_id, affordable_only=False)
+                     if a.kind is ActionKind.EVACUATE)
+
+    def deposit_error(self, actor_id, station=None):
+        if not self.artifacts_enabled:
+            return "Artifact deposits are disabled."
+        if self.phase is not TurnPhase.MANEUVER:
+            return "Deposit treasure during Maneuver."
+        if not self.owns_crew(actor_id):
+            return "Select your own crew member; Tab selects boat passengers."
+        if not self.artifact_cargo(actor_id):
+            return "This crew member has no treasure to deposit."
+        if self.points<DEPOSIT_COST:
+            return "Depositing treasure costs 1 AP."
+        targets=self._deposit_stations(actor_id)
+        if not targets or (station is not None and station not in targets):
+            return "Bring the carrier by boat or swimming beside a rescue station."
+        return None
+
+    def deposit_targets(self, actor_id):
+        return () if self.deposit_error(actor_id) else self._deposit_stations(actor_id)
+
+    def deposit_artifacts(self, actor_id, station):
+        """Deposit all of one selected carrier's cargo; remain in play."""
+        error=self.deposit_error(actor_id,station)
+        if error or station is None:
+            raise ManeuverError(error or "Choose an adjacent rescue station.")
+        value=self.artifact_value(actor_id)
+        items=self._artifacts.deposit(actor_id)
+        self._points-=DEPOSIT_COST
+        return f"Deposited {len(items)} artifact(s): +{value} pts. Crew stays in play (1 AP)."
 
     def rescued_count(self, team: Team | None = None) -> int:
         return sum(c.rescued for c in self._crew.values()
@@ -746,10 +781,10 @@ class Match:
                    if team is None or c.crew.team == team)
 
     def score(self, team: Team) -> TeamScore:
-        """A live, read-only score derived from this team's rescued crew."""
+        """Live score from rescued crew, safe cargo, and permanent deposits."""
         if team not in self.teams:
             raise ManeuverError("Team is not participating in this match.")
-        return score_team(team, self._crew.values(),self._artifacts.cargo,self.specializations_enabled)
+        return score_team(team, self._crew.values(),self._artifacts.cargo,self.specializations_enabled,self._artifacts.deposited)
 
     @property
     def standings(self) -> tuple[Standing, ...]:

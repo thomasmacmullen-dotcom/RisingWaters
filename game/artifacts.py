@@ -6,6 +6,7 @@ from types import MappingProxyType
 from game.board import Board, Hex
 
 ARTIFACT_COST=1
+DEPOSIT_COST=1
 FLOATING_ROUNDS=1
 RESEARCHER_BONUS=1
 DEFAULT_CAPACITY=1
@@ -55,11 +56,12 @@ def generate_artifact_sites(board: Board):
     return sites
 
 class ArtifactLedger:
-    """A single site-to-carrier transfer. Score is derived from crew status."""
+    """Exclusive site, cargo, and permanent deposit ledger."""
     def __init__(self,board,enabled=True):
         self._sites=generate_artifact_sites(board) if enabled else {}
         self._revealed=set()
         self._cargo={}
+        self._deposited={}
         self._expired={}
 
     @property
@@ -78,6 +80,18 @@ class ArtifactLedger:
     @property
     def cargo(self):
         return MappingProxyType(self._cargo)
+
+    @property
+    def deposited(self):
+        """Permanent banked artifacts, indexed by original carrier."""
+        return MappingProxyType(self._deposited)
+
+    def deposit(self,actor_id):
+        items=self._cargo.pop(actor_id,())
+        if not items:
+            raise ValueError("No artifact cargo to deposit.")
+        self._deposited[actor_id]=self._deposited.get(actor_id,())+items
+        return items
 
     @property
     def expired(self):
