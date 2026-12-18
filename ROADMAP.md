@@ -1,0 +1,41 @@
+# Rising Waters development roadmap
+
+Current baseline: **v0.3 Alpha 7 Update 1** (Expanded Expeditions).
+
+## Core gameplay
+
+- [x] Procedural island and terrain
+- [x] Two- to four-team setup, six crew per team
+- [x] Four-phase turns, erosion and rising tide
+- [x] Movement, swimming, shared vessels and hull damage
+- [x] Equipment, discoveries, marine hazards and tactical notes
+- [x] Crew specializations and numbered Scout identities
+- [x] Artifact excavation, floating salvage and secured scoring
+- [x] Expedition objectives and scorecard
+- [ ] **v0.3 Alpha 8: Catastrophic Endgame**: original, escalating island-wide emergency, clear warnings and terminal resolution
+- [ ] **v0.3 Beta 1: Gameplay Balancing**: six-crew pacing, AP, boats, role and artifact balance, creature and tide timing
+- [ ] **v0.3 RC1**: desktop acceptance, regression fixes and release readiness
+- [ ] **v0.3**: first stable core gameplay release
+
+## Proposed subsequent releases
+
+| Release | Goal |
+|---|---|
+| v0.4 | Player experience: menu, configuration, tutorial, event history, save/load |
+| v0.5 | Graphics and audio: original miniatures, terrain, environmental effects and sound |
+| v0.6 | AI opponents, single-player play and simulation-based balancing |
+| v0.7 | Expanded islands, artifacts, environmental conditions and game modes |
+| v0.8 | Network multiplayer, synchronized state and reconnection |
+| v0.9 | Performance, accessibility, documentation, standalone packaging and acceptance |
+| v1.0 | Complete public release |
+
+Later milestones are proposals, not commitments. Prioritize a complete and enjoyable gameplay loop before major presentation or networking work.
+
+## Development workflow
+
+- `main`: tested release baselines.
+- `develop`: upcoming development.
+- Use focused feature branches and pull requests for reviewable changes.
+- Run `python -m unittest discover -s tests -v` before merging.
+- Record rule changes, balance assumptions and desktop acceptance results.
+- Mark alpha, beta and RC releases as prereleases.
