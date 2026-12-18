@@ -1,6 +1,6 @@
 # Rising Waters development roadmap
 
-Current baseline: **v0.3 Alpha 7 Update 1** (Expanded Expeditions).
+Current baseline: **v0.3 Alpha 7 Update 2** (Hidden Treasures).
 
 ## Core gameplay
 
@@ -11,6 +11,7 @@ Current baseline: **v0.3 Alpha 7 Update 1** (Expanded Expeditions).
 - [x] Equipment, discoveries, marine hazards and tactical notes
 - [x] Crew specializations and numbered Scout identities
 - [x] Artifact excavation, floating salvage and secured scoring
+- [x] Hidden treasure during deployment, exploration-based discovery and Researcher detection
 - [x] Expedition objectives and scorecard
 - [ ] **v0.3 Alpha 8: Catastrophic Endgame**: original, escalating island-wide emergency, clear warnings and terminal resolution
 - [ ] **v0.3 Beta 1: Gameplay Balancing**: six-crew pacing, AP, boats, role and artifact balance, creature and tide timing

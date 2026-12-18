@@ -151,6 +151,9 @@ class Match:
                              enabled=bool(creatures and structured_turns and rising_tide))
         self.last_marine: MarineOutcome | None = None
         self._latest_flood: Hex | None = None
+        # Deployment itself is secret. Once the match starts, all placed crew
+        # simultaneously explore their starting locations.
+        self._discover_artifacts()
 
     @property
     def crew(self):
@@ -600,6 +603,7 @@ class Match:
                 pushed,why=self._push_from_creature(target,loc,plan.destination)
                 effect="push" if pushed else "protected" if why=="anchored" else "blocked"
                 detail=f"{target}: {why}"
+        self._discover_artifacts()
         return MarineOutcome(kind,plan.creature.id,self.round,plan.path,target,effect,detail)
 
     def recovery_error(self, actor_id, coord):
@@ -657,9 +661,24 @@ class Match:
         self._points -= RECOVERY_COST
         return f"Recovered {detail} (1 AP)."
 
+    def _discover_artifacts(self):
+        """Reveal treasure from actual unresolved crew positions, not inspection."""
+        if not self.artifacts_enabled:
+            return
+        explored=set()
+        for cid,state in self._crew.items():
+            h=self.location(cid)
+            if h is None:
+                continue
+            explored.add(h)
+            if self.specializations_enabled and state.crew.role=="Researcher":
+                explored.update(h.neighbors())
+        self._artifacts.reveal(explored)
+
     @property
     def artifact_sites(self):
-        return self._artifacts.sites
+        """Public unclaimed treasures; hidden sites cannot leak through targets."""
+        return self._artifacts.visible_sites
 
     @property
     def expired_artifacts(self):
@@ -1011,6 +1030,7 @@ class Match:
                 self._crew[actor_id] = CrewState(state.crew, land=destination)
                 self._fins.discard(actor_id)
                 self._coastal_grace.discard(actor_id)
+        self._discover_artifacts()
         self._points -= action.cost
         if action.discount:
             self._route_target=None
@@ -1056,6 +1076,7 @@ class Match:
             else:
                 state=self._crew[move.actor_id]
                 self._crew[move.actor_id]=replace(state,water=move.destination)
+        self._discover_artifacts()
         return result
 
     def end_turn(self) -> Team | None:

@@ -1,4 +1,4 @@
-"""Seeded expedition artifacts, floating salvage windows and exclusive cargo."""
+"""Seeded hidden artifacts, public discoveries, floating salvage and exclusive cargo."""
 from dataclasses import dataclass, replace
 from enum import Enum
 from random import Random
@@ -58,12 +58,22 @@ class ArtifactLedger:
     """A single site-to-carrier transfer. Score is derived from crew status."""
     def __init__(self,board,enabled=True):
         self._sites=generate_artifact_sites(board) if enabled else {}
+        self._revealed=set()
         self._cargo={}
         self._expired={}
 
     @property
     def sites(self):
         return MappingProxyType(self._sites)
+
+    @property
+    def visible_sites(self):
+        """Only public, unclaimed sites are exposed to the player-facing model."""
+        return MappingProxyType({h:s for h,s in self._sites.items() if h in self._revealed})
+
+    def reveal(self,coords):
+        """Discover sites at explored coordinates; discovery survives departure."""
+        self._revealed.update(h for h in coords if h in self._sites)
 
     @property
     def cargo(self):
@@ -78,6 +88,7 @@ class ArtifactLedger:
             site=self._sites.get(h)
             if site is not None and not site.floating:
                 self._sites[h]=replace(site,expires=round_number+FLOATING_ROUNDS)
+                self._revealed.add(h)
 
     def expire(self,round_number):
         expired=[]
@@ -86,9 +97,13 @@ class ArtifactLedger:
                 expired.append(site.artifact)
                 self._expired[h]=site.artifact
                 del self._sites[h]
+                self._revealed.discard(h)
         return tuple(expired)
 
     def collect(self,actor_id,coord):
+        if coord not in self._revealed:
+            raise ValueError("Artifact has not been discovered.")
         artifact=self._sites.pop(coord).artifact
+        self._revealed.discard(coord)
         self._cargo[actor_id]=self._cargo.get(actor_id,())+(artifact,)
         return artifact

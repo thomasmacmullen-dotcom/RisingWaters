@@ -26,10 +26,11 @@ def on_land(m,cid,h):
         spare=next(t.coord for t in m.board.land if m.crew_at(t.coord) is None and t.coord!=h and m.tide.is_land(t.coord))
         m._crew[existing.crew.id]=replace(existing,land=spare)
     m._crew[cid]=replace(m.crew[cid],land=h,water=None,vessel_id=None,flotation=None)
+    m._discover_artifacts()  # Simulate arrival for the isolated cargo fixtures.
 
 
 def site(m,kind=None):
-    return next(h for h,s in m.artifact_sites.items() if kind is None or s.artifact.kind is kind)
+    return next(h for h,s in m._artifacts.sites.items() if kind is None or s.artifact.kind is kind)
 
 
 def flood_site(m,h):
@@ -55,8 +56,8 @@ class ArtifactTests(unittest.TestCase):
         for opts in ({"artifacts":False},{"structured_turns":False}):
             m=fixture(**opts);self.assertFalse(m.artifact_sites)
             with self.assertRaises(ManeuverError):m.recover_artifact("T1-1",m.location("T1-1"))
-        self.assertEqual(len(fixture(discoveries=False).artifact_sites),12)
-        self.assertEqual(len(fixture(rising_tide=False).artifact_sites),12)
+        self.assertEqual(len(fixture(discoveries=False)._artifacts.sites),12)
+        self.assertEqual(len(fixture(rising_tide=False)._artifacts.sites),12)
 
     def test_dry_excavation_cost_and_exclusive_cargo(self):
         m=fixture();h=site(m);on_land(m,"T1-1",h)
@@ -111,7 +112,7 @@ class ArtifactTests(unittest.TestCase):
 
     def test_coastal_collapse_sets_float_window(self):
         m=fixture()
-        h=next(h for h in m.artifact_sites if h in m.tide.coastal_targets())
+        h=next(h for h in m._artifacts.sites if h in m.tide.coastal_targets())
         m.tide._integrity[h]=1
         start_maneuver(m);m.advance_phase();m.collapse(h)
         self.assertTrue(m.artifact_sites[h].floating)
@@ -127,7 +128,7 @@ class ArtifactTests(unittest.TestCase):
 
     def test_natural_flood_marks_site_and_does_not_reset_window(self):
         m=fixture()
-        h=next(h for h in m.artifact_sites if h in m.tide.coastal_targets())
+        h=next(h for h in m._artifacts.sites if h in m.tide.coastal_targets())
         m.tide._integrity[h]=1;m.tide._rounds=2
         result=m._resolve_tide()
         self.assertIn(h,result.flood.submerged)
@@ -156,7 +157,7 @@ class ArtifactTests(unittest.TestCase):
         self.assertEqual(len(m.artifact_cargo("T1-4")),1)
 
     def test_dry_researcher_cannot_excavate_while_swimming(self):
-        m=fixture();h=next(h for h in m.artifact_sites if m.tide.exposed(h))
+        m=fixture();h=next(h for h in m._artifacts.sites if m.tide.exposed(h))
         water=next(n for n in h.neighbors() if m.tide.is_water(n))
         swimmer(m,water,"T1-4")
         start_maneuver(m)

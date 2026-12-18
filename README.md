@@ -1,6 +1,6 @@
 # Rising Waters
 
-**Version 0.3 Alpha 7 Update 1: Expanded Expeditions**
+**Version 0.3 Alpha 7 Update 2: Hidden Treasures**
 
 [![Engine tests](https://github.com/thomasmacmullen-dotcom/RisingWaters/actions/workflows/tests.yml/badge.svg)](https://github.com/thomasmacmullen-dotcom/RisingWaters/actions/workflows/tests.yml)
 
@@ -335,7 +335,7 @@ has specialized artifact recovery abilities, described below.
 
 ![Scout survey targeting](docs/crew_specialty_preview.png)
 
-## Treasure and artifact recovery (Alpha 7)
+## Treasure and artifact recovery (Alpha 7 Update 2)
 
 Twelve unique artifacts are distributed during procedural island generation,
 with the same sites for the same seed. Four of each type prefer their respective
@@ -347,8 +347,22 @@ elevation band (another dry location is used if needed).
 | Tideglass Map | Grasslands | 3 | 4 |
 | Observatory Relic | Highlands / peaks | 4 | 5 |
 
-Gold pedestals with colored gems mark dry sites. Floating salvage has a
-flotation ring. Click a hex to inspect its artifact and value.
+**Treasure is hidden during deployment.** Neither the board nor the tile
+inspector reveals artifact sites, even when crew are placed on them. When
+deployment locks, all starting positions are explored simultaneously.
+
+- Any crew member discovers treasure by occupying its hex.
+- Researchers also reveal treasure on adjacent hexes, including from a vessel
+  or while swimming.
+- Discovery is free, public to all expeditions, and persists after the
+  discovering crew leaves the hex. Recovery is a separate action.
+- Gold pedestals with colored gems mark only discovered dry sites. Click a
+  revealed hex to inspect its artifact and value.
+- Undiscovered treasure cannot be exposed by inspection or J targeting.
+
+![Hidden treasure during deployment](docs/hidden_treasure_setup.png)
+
+![Treasure discovered by a Scout](docs/treasure_discovery.png)
 
 1. During Maneuver, select your own crew member; for a passenger, select the
    vessel and press Tab until the desired crew member is selected.
@@ -365,8 +379,8 @@ Researchers can recover from within two hexes. Select a passenger, not the
 boat itself, to recover artifacts. Cargo stays with its carrier through
 movement, boarding, transfers and water entry; it cannot be transferred.
 
-A submerged unclaimed site becomes floating salvage until the end of the
-following round, then sinks permanently. Recover it before the indicated
+A submerged unclaimed site becomes publicly visible floating salvage (even if
+it was still hidden) until the end of the following round, then sinks permanently. Recover it before the indicated
 round expires. The artifact is independent of the hidden supply discovery,
 so a hex may contain both; G recovers supplies, J recovers artifacts.
 
@@ -375,7 +389,7 @@ shows capacity, cargo names and potential points. Press O to see each team's
 secured artifact points and number of artifacts still in transit.
 Artifact recovery remains available in calm structured practice; classic turns
 and `--no-artifacts` disable it. With `--no-specializations`, Researchers use
-ordinary cargo rules and earn no artifact bonus.
+ordinary discovery and cargo rules and earn no artifact bonus.
 
 ![Artifact excavation targeting](docs/artifact_preview.png)
 
@@ -723,6 +737,7 @@ RisingWaters/
 │   ├── test_tactics.py
 │   ├── test_specializations.py
 │   ├── test_artifacts.py
+│   ├── test_hidden_artifacts.py
 │   └── test_expanded_crew.py
 ├── docs/
 │   ├── acceptance.md
@@ -732,14 +747,14 @@ RisingWaters/
 
 Run: `python -m unittest discover -s tests -v`.
 
-All 199 expanded-roster engine tests passed, including four new
-six-person roster tests and 195 updated regression tests. The structured-turn tests cover strict
+All 207 engine tests passed, including eight new hidden-treasure cases
+and 199 regression tests. The structured-turn tests cover strict
 phase transitions, eligibility/elevation, invalid targets, immediate stranding,
 flotation grace, jackets, boarding, no-target skips, round wrap, complete
 structured matches, and combined event/tide/occupancy invariants. The 2-, 3-
 and 4-team offscreen graphical smoke tests exercise prior gameplay in classic
 mode plus the new default turn phases, target previews, confirmation,
-immediate tile/crew synchronization, round advancement, reset, supply targeting, item recovery, boat spawning, wreckage markers, creature visualization, range, phase activation, hull strain and repair, shared-helm inspection, service-only access, transfers, deliberate abandonment and pennant updates, plus field-note recovery, panel and keyboard controls, Rally, Route Plan and Wreckage Clearance, plus the crew guide, private survey, reinforcement, medical aid, extended recovery, free repair, deliberate shore entry, and crew identity labels (including Tab cycling, camera motion, modal hiding, resolved crew, reset), artifact markers, collection, cargo display, evacuation scoring, flooding and reset, and individually numbered Scout labels across all six crew slots. Use `python main.py --players 4 --smoke-test` with a functioning graphics
+immediate tile/crew synchronization, round advancement, reset, supply targeting, item recovery, boat spawning, wreckage markers, creature visualization, range, phase activation, hull strain and repair, shared-helm inspection, service-only access, transfers, deliberate abandonment and pennant updates, plus field-note recovery, panel and keyboard controls, Rally, Route Plan and Wreckage Clearance, plus the crew guide, private survey, reinforcement, medical aid, extended recovery, free repair, deliberate shore entry, and crew identity labels (including Tab cycling, camera motion, modal hiding, resolved crew, reset), hidden deployment, discovery on movement, persistent artifact markers, collection, cargo display, evacuation scoring, hidden-site flooding and reset, and individually numbered Scout labels across all six crew slots. Use `python main.py --players 4 --smoke-test` with a functioning graphics
 environment (Linux headless EGL may need `EGL_PLATFORM=surfaceless`).
 Desktop interaction still needs manual acceptance testing.
 
