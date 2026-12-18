@@ -11,7 +11,7 @@ ROWS=(
     ("Scout", "Uphill walking costs 1 AP.", "K: survey adjacent dry land for 1 AP; result is private to your team."),
     ("Engineer", "H: one free hull repair per turn while aboard the vessel.", "K: restore 1 integrity to adjacent damaged land while ashore (1 AP)."),
     ("Medic", "Enters water with +1 flotation, up to 4.", "K: give an adjacent friendly swimmer +1 flotation (1 AP)."),
-    ("Researcher", "G: supplies / floating artifacts (J) within 2 hexes. J: dry site within 1.", "Carry 2 artifacts; +1 each on safe rescue. Tab selects a passenger."),
+    ("Researcher", "Reveals adjacent treasure. G/J: floating recovery within 2 hexes.", "J: adjacent dry site; carry 2 artifacts, +1 each on safe rescue."),
 )
 
 class RolePanel(Entity):

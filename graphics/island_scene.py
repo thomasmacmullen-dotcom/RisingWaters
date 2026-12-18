@@ -18,7 +18,6 @@ from graphics.tactical_panel import TacticalPanel
 from graphics.role_panel import RolePanel
 from graphics.crew_identity import CrewIdentityOverlay
 from graphics.artifact_visuals import artifact_marker, ARTIFACT_TARGET
-from game.artifacts import generate_artifact_sites
 from game.specializations import ROLE_HINTS
 from game.tactics import TacticKind, DEFENSIVE_TACTICS, HAND_LIMIT
 from game.scoring import RESCUE_VALUES
@@ -260,7 +259,6 @@ class IslandScene(Entity):
             destroy(self.board_root)
         self.board = generate_board(seed)
         self.deployment = Deployment(self.board, self.players)
-        self.preview_artifacts=generate_artifact_sites(self.board) if self.artifacts_enabled and self.structured_turns else {}
         self.artifact_visuals={}
         self._artifact_visual_state={}
         self.match = None
@@ -568,7 +566,7 @@ class IslandScene(Entity):
             state=self.match.crew[self.actor_id]
             if state.vessel_id is not None and self.match.location(self.actor_id)==coord:
                 lines=lines[:9]+[f"Selected {state.crew.display_role}"]+list(ROLE_HINTS[state.crew.role])
-        sites=self.preview_artifacts if self.match is None else self.match.artifact_sites
+        sites={} if self.match is None else self.match.artifact_sites
         site=sites.get(coord)
         extra=[]
         if site:
@@ -603,8 +601,11 @@ class IslandScene(Entity):
         self._sync_tide()
         self._sync_ocean()
         self._sync_pieces()
-        self._refresh_match("Review the island and forecast. Enter to begin Maneuver."
-                            if self.structured_turns else "Select your team's crew or a vessel.")
+        message=("Review the island and forecast. Enter to begin Maneuver."
+                 if self.structured_turns else "Select your team's crew or a vessel.")
+        if self.match.artifacts_enabled:
+            message=f"Starting sites revealed: {len(self.match.artifact_sites)}. Enter to move."
+        self._refresh_match(message)
 
     def _sync_tide(self):
         tide=self.match.tide
@@ -766,7 +767,7 @@ class IslandScene(Entity):
             self.marine_markers.append(marker)
 
     def _sync_artifacts(self):
-        sites=self.preview_artifacts if self.match is None else self.match.artifact_sites
+        sites={} if self.match is None else self.match.artifact_sites
         for coord in tuple(self.artifact_visuals):
             if coord not in sites or sites[coord]!=self._artifact_visual_state[coord]:
                 root=self.artifact_visuals.pop(coord)
@@ -919,6 +920,7 @@ class IslandScene(Entity):
             if self.selected not in match.collapse_targets:
                 self._refresh_match("Choose a cyan or orange coastal target, then press Enter.")
                 return
+            previously_seen=set(match.artifact_sites)
             try:
                 outcome=match.collapse(self.selected)
             except ManeuverError as exc:
@@ -936,6 +938,8 @@ class IslandScene(Entity):
                     message=f"Coast submerged. {detail}. Enter to advance."
             else:
                 message=f"Coast weakened: {stress.before} to {stress.after} integrity. Press Enter to advance."
+            if set(match.artifact_sites)-previously_seen:
+                message=message.replace(" Enter to advance.", "")+" Treasure surfaced! Enter to advance."
             self.actor_id=None
             self._refresh_match(message)
             return
@@ -1162,6 +1166,7 @@ class IslandScene(Entity):
             if action is not None:
                 try:
                     previous_score=match.score(match.active_team).total
+                    previously_seen=set(match.artifact_sites)
                     result=match.perform(self.actor_id,coord)
                 except ManeuverError as exc:
                     self._refresh_match(str(exc))
@@ -1183,6 +1188,9 @@ class IslandScene(Entity):
                 elif result.kind in WATER_ENTRY_ACTIONS:
                     reserve=match.crew[result.actor_id].flotation
                     message=f"Entered water: {reserve} flotation | {result.cost} AP."
+                new_treasure=set(match.artifact_sites)-previously_seen
+                if new_treasure:
+                    message+=f" Treasure discovered: {len(new_treasure)}!"
                 self.select(coord)
                 if match.finished:
                     message=f"Evacuation complete: {match.rescued_count()} safe, {match.lost_count()} lost."
@@ -1230,7 +1238,7 @@ class IslandScene(Entity):
                 if error:
                     self._refresh_match(error)
                 elif not match.artifact_targets(self.actor_id):
-                    self._refresh_match("No artifact within excavation or salvage range.")
+                    self._refresh_match("No known artifact within excavation or salvage range.")
                 else:
                     self.artifact_mode=True
                     self._refresh_match("J: click a pale-gold artifact target. 1 AP; J cancels.")
@@ -1261,6 +1269,7 @@ class IslandScene(Entity):
             if match.structured_turns and match.phase is not TurnPhase.OCEAN_ACTIVITY:
                 self._advance_structured_phase()
                 return
+            previously_seen=set(match.artifact_sites)
             match.end_turn()
             outcome=match.last_tide
             if outcome is not None:
@@ -1276,8 +1285,9 @@ class IslandScene(Entity):
                     self.last_event_message="Ocean phase ended."
                 if match.last_discoveries:
                     self.last_event_message=f"New discoveries: {len(match.last_discoveries)}"
-            if match.last_expired_artifacts:
-                self.last_event_message=f"Artifacts sank: {len(match.last_expired_artifacts)}"
+            reveals=set(match.artifact_sites)-previously_seen
+            if reveals or match.last_expired_artifacts:
+                self.last_event_message=(f"Treasure found: {len(reveals)} | Sank: {len(match.last_expired_artifacts)}")
             self._sync_pieces()
             self.actor_id=None
             self.selected=None

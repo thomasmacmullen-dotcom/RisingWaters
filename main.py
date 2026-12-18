@@ -961,13 +961,63 @@ def main():
         assert not view.crew_identity.role_tags
         # Alpha 7: artifact selection, collection, cargo, evacuation and flooding.
         view.artifacts_enabled=True
-        view.rebuild(2026)
-        assert len(view.artifact_visuals)==12
-        view.input('f');view.input('enter');view.input('enter')
+        from game.artifacts import generate_artifact_sites
+        def hidden_site_deployment():
+            view.rebuild(2026)
+            all_sites=generate_artifact_sites(view.board)
+            assert len(all_sites)==12 and not view.artifact_visuals
+            h=next(h for h in all_sites if any(not view.board.tiles[n].is_land for n in h.neighbors()))
+            origin=next(n for n in h.neighbors() if view.board.tiles[n].is_land)
+            # Inspect, place and undo on the secret tile: no treasure clue during setup.
+            view.click_tile(h)
+            assert all_sites[h].artifact.kind.label not in view.inspector.text
+            view.input('space')
+            assert not view.artifact_visuals and all_sites[h].artifact.kind.label not in view.inspector.text
+            view.input('backspace')
+            for crew in view.deployment.crew:
+                coord=origin if crew.id=="T1-1" else next(
+                    t.coord for t in view.board.land if t.coord not in (h,origin)
+                    and view.deployment.valid_target(t.coord)
+                    and (crew.role!="Researcher" or t.coord.distance(h)>1))
+                view.click_tile(coord);view.input('space')
+            assert not view.artifact_visuals
+            view.click_tile(h)
+            assert all_sites[h].artifact.kind.label not in view.inspector.text
+            if args.screenshot:
+                for _ in range(4):
+                    app.taskMgr.step();app.graphicsEngine.renderFrame()
+                preview=args.screenshot.with_name(args.screenshot.stem+"_hidden_setup"+args.screenshot.suffix)
+                app.win.saveScreenshot(Filename.fromOsSpecific(str(preview.resolve())))
+            view.input('enter');view.input('enter')
+            assert h not in view.match.artifact_sites and h not in view.artifact_visuals
+            assert set(view.artifact_visuals)==set(view.match.artifact_sites)
+            return h,origin
+        h,origin=hidden_site_deployment()
+        m=view.match
+        view.click_tile(h)
+        assert generate_artifact_sites(view.board)[h].artifact.kind.label not in view.inspector.text
+        view.click_tile(origin)
+        assert h not in m.artifact_targets("T1-1")
+        view.click_tile(h)
+        assert h in view.artifact_visuals and h in m.artifact_targets("T1-1")
+        assert m.artifact_sites[h].artifact.kind.label in view.inspector.text
+        assert not m.artifact_cargo("T1-1")
+        if args.screenshot:
+            for _ in range(4):
+                app.taskMgr.step();app.graphicsEngine.renderFrame()
+            preview=args.screenshot.with_name(args.screenshot.stem+"_treasure_found"+args.screenshot.suffix)
+            app.win.saveScreenshot(Filename.fromOsSpecific(str(preview.resolve())))
+        view.click_tile(origin)
+        assert h in view.artifact_visuals
+        # Fresh match for the original Researcher collection and scoring cases.
+        view.rebuild(2026);view.input('f')
+        assert not view.artifact_visuals
+        view.input('enter');view.input('enter')
         m=view.match
         cid="T1-4"
-        h=next(h for h in m.artifact_sites if m.crew_at(h) is None)
+        h=next(h for h in m._artifacts.sites if m.crew_at(h) is None)
         m._crew[cid]=replace(m.crew[cid],land=h)
+        m._discover_artifacts()
         view._sync_pieces();view.click_tile(h);view.input('j')
         assert view.artifact_mode and h in m.artifact_targets(cid) and view.action_markers
         for _ in range(4):
@@ -982,8 +1032,9 @@ def main():
         assert "Cargo: 1/2" in view.inspector.text
         assert view.crew_identity.role_tags[cid].label.text.endswith("[1]")
         assert m.score(m.teams[0]).artifact_points==0
-        h=next(h for h in m.artifact_sites if m.crew_at(h) is None)
+        h=next(h for h in m._artifacts.sites if m.crew_at(h) is None)
         m._crew[cid]=replace(m.crew[cid],land=h)
+        m._discover_artifacts()
         view._sync_pieces();view.input('c');view.click_tile(h);view.input('j');view.click_tile(h)
         assert len(m.artifact_cargo(cid))==2 and m.points==2
         assert "Cargo: 2/2" in view.inspector.text
@@ -1004,15 +1055,15 @@ def main():
             preview=args.screenshot.with_name(args.screenshot.stem+"_artifact_score"+args.screenshot.suffix)
             app.win.saveScreenshot(Filename.fromOsSpecific(str(preview.resolve())))
         view.input('o')
-        view.rebuild(2026);view.input('f');view.input('enter');view.input('enter')
+        h,_=hidden_site_deployment()
         m=view.match
-        h=next(h for h in m.artifact_sites if h in m.tide.coastal_targets())
+        assert h in m.tide.coastal_targets()
         m.tide._integrity[h]=1
         view.input('enter');view.click_tile(h);view.input('enter')
         assert m.artifact_sites[h].floating and view._artifact_visual_state[h].floating
         assert "floats through" in view.inspector.text
         view.input('r');view.input('r')
-        assert view.match is None and len(view.artifact_visuals)==12 and not view.artifact_mode
+        assert view.match is None and not view.artifact_visuals and not view.artifact_mode
         print("GRAPHICS SMOKE TEST PASSED")
         app.destroy()
     else:

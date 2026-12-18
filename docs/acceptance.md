@@ -1,4 +1,4 @@
-# Rising Waters v0.3 Alpha 7 Update 1 acceptance checklist
+# Rising Waters v0.3 Alpha 7 Update 2 acceptance checklist
 
 Open the ZIP with your working Python 3.12+ environment; run `python main.py --players 2 --start`.
 The default seed is 2026. Use a separate test run for long loss/terminal testing. Run the existing tide regression checklist with `--no-events` when exact calm-water positions are needed; then test the new ocean conditions without this flag.
@@ -344,7 +344,7 @@ attempting recovery; use calm mode to practice without flooding.
 
 | ID | Test | Expected result |
 |---|---|---|
-| A01 | Inspect initial sites and restart at same seed | 12 markers, four of each kind; same locations on reset |
+| A01 | Inspect initial sites and restart at same seed | 12 deterministic sites internally; no markers until deployment locks and then only discovered sites |
 | A02 | Select own crew standing on an artifact; press J and click highlighted hex | Costs 1 AP; marker disappears, cargo count updates; no immediate score |
 | A03 | Select crew with full cargo or no AP; J | Collection blocked; no AP or inventory change |
 | A04 | Select Researcher adjacent to dry artifact; J and click | Adjacent excavation permitted; up to two cargo items |
@@ -387,3 +387,21 @@ for a baseline comparison; Windows desktop interaction and balance are pending.
 
 - PASS: 199 engine tests, including four expanded-crew tests.
 - PASS: full 2-, 3- and 4-team offscreen graphical regressions including all six numbered/role selections and artifact scoring.
+
+
+## Alpha 7 Update 2: Hidden Treasures
+
+| ID | Test | Expected result |
+|---|---|---|
+| H01 | Inspect tiles, place crew, undo, auto-fill before starting | No artifact marker, name or value anywhere during deployment |
+| H02 | Press Enter to lock complete deployment | Reveal any treasure under every deployed crew member and adjacent to each Researcher |
+| H03 | Move a Scout onto an undiscovered treasure hex | Marker and inspector value appear; discovery costs no additional AP and cargo remains empty |
+| H04 | Move away from an uncovered site | The marker remains visible to all teams until recovery or expiry |
+| H05 | Move a Researcher beside a hidden site | Adjacent treasure is revealed; J allows adjacent excavation under existing rules |
+| H06 | Inspect, or attempt J recovery of, an undiscovered tile | No hidden site detail, highlight or recovery; no AP spent |
+| H07 | Submerge an undiscovered artifact's coastal tile | Public floating salvage appears with existing expiry and recovery rules |
+| H08 | Restart, disable specialties or disable artifacts | All treasure is concealed again on reset; ordinary discovery without specialties; no sites or cargo with --no-artifacts |
+
+- PASS: 207 engine tests (8 new hidden-treasure cases; 199 regression).
+- PASS: complete offscreen graphical smoke suite with 2, 3 and 4 teams, including hidden setup, actual Scout discovery, persistent marker and previously hidden site flooding.
+- PENDING: manual Windows/PyCharm playtesting and balance feedback.

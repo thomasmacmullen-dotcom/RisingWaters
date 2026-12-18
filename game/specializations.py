@@ -5,7 +5,7 @@ ROLE_HINTS = MappingProxyType({
     "Scout": ("Uphill walk: 1 AP", "K: survey adjacent land"),
     "Engineer": ("H: free repair once/turn aboard", "K: reinforce damaged land"),
     "Medic": ("+1 flotation on water entry", "K: aid adjacent teammate"),
-    "Researcher": ("G: recover within 2 hexes", "Select researcher, not vessel"),
+    "Researcher": ("Reveals adjacent treasure", "G/J: floating range 2"),
 })
 
 TARGET_ABILITIES = MappingProxyType({

@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.3-alpha7-update2: Hidden Treasures
+
+- Conceal all twelve seeded treasure sites throughout deployment, including tile inspection.
+- Reveal sites at all starting positions after deployment locks. Moving onto a site discovers it without spending additional AP.
+- Researchers additionally reveal adjacent sites. Discovered treasure remains public until recovered or lost.
+- Unclaimed treasure surfaces as visible floating salvage when its hex submerges, even if still hidden.
+- J recovery targets only known treasure; cargo capacity, costs, values and tide timing are unchanged.
+- Update the Researcher guide, discovery feedback, tests and acceptance checklist.
+- Validation: 207 engine tests and 2-, 3- and 4-team offscreen graphical smoke tests. Windows interactive playtesting remains pending.
+
 ## v0.3-alpha7-update1: Expanded Expeditions
 
 Initial GitHub prerelease baseline.
