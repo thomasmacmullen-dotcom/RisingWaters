@@ -16,9 +16,9 @@ from game.discoveries import (DiscoveryDeck, DiscoveryKind, DiscoveryOutcome, MA
 from game.marine import Marine, MarineOutcome, CreatureKind, MAX_HULL_STRAIN, REPAIR_COST
 from game.tactics import (TacticKind, PREPARATION_TACTICS, DEFENSIVE_TACTICS, HAND_LIMIT, DefenseOutcome)
 from game.specializations import TARGET_ABILITIES, ABILITY_COST
-from game.artifacts import ArtifactLedger, ARTIFACT_COST, DEPOSIT_COST, DEFAULT_CAPACITY, RESEARCHER_CAPACITY, RESEARCHER_BONUS
+from game.artifacts import ArtifactLedger, ARTIFACT_COST, DEPOSIT_COST, DEFAULT_CAPACITY, RESEARCHER_CAPACITY
 from game.catastrophe import GreatSurge, SurgeOutcome
-from game.balance import ALPHA8, Pace
+from game.balance import ALPHA8, Pace, BASELINE, CrewBalance
 from game.scoring import TeamScore, Standing, MatchResults, score_team, rank_scores, final_results
 
 TURN_POINTS = ALPHA8.action_points  # Historical engine default.
@@ -105,7 +105,7 @@ class Match:
 
     def __init__(self, deployment: Deployment, *, rising_tide: bool = True, ocean_events: bool = True,
                  structured_turns: bool = True, discoveries: bool = True, creatures: bool = True,
-                 shared_vessels: bool = True, tactics: bool = True, specializations: bool = True, artifacts: bool = True, catastrophe: bool = True, pace: Pace = ALPHA8):
+                 shared_vessels: bool = True, tactics: bool = True, specializations: bool = True, artifacts: bool = True, catastrophe: bool = True, pace: Pace = ALPHA8, crew_balance: CrewBalance = BASELINE):
         if not deployment.locked or not deployment.complete:
             raise ManeuverError("Complete and lock deployment before starting.")
         self.board = deployment.board
@@ -117,6 +117,7 @@ class Match:
         self._round = 1
         # Classic turns intentionally preserve their historical timing.
         self.pace = pace if structured_turns else ALPHA8
+        self.crew_balance = crew_balance if structured_turns else BASELINE
         self._points = self.pace.action_points
         self._turn_budget = self.pace.action_points
         self.structured_turns = structured_turns
@@ -511,7 +512,7 @@ class Match:
             detail=f"Land reinforced: {outcome.before} to {outcome.after} integrity."
         else:
             patient=self.crew_at(coord)
-            reserve=patient.flotation+1
+            reserve=min(MAX_FLOTATION, patient.flotation+self.crew_balance.medical_aid)
             self._crew[patient.crew.id]=replace(patient,flotation=reserve)
             detail=f"{patient.crew.role}: flotation increased to {reserve}."
         self._points-=ABILITY_COST
@@ -712,10 +713,18 @@ class Match:
             return 0
         return RESEARCHER_CAPACITY if self.specializations_enabled and state.crew.role=="Researcher" else DEFAULT_CAPACITY
 
-    def artifact_value(self, actor_id):
+    def artifact_point_value(self, kind, actor_id=None):
         state=self._crew.get(actor_id)
-        bonus=RESEARCHER_BONUS if state and self.specializations_enabled and state.crew.role=="Researcher" else 0
-        return sum(a.kind.points+bonus for a in self.artifact_cargo(actor_id))
+        return self.crew_balance.artifact_points(
+            kind, researcher=bool(state and self.specializations_enabled and state.crew.role=="Researcher"))
+
+    def artifact_value(self, actor_id):
+        return sum(self.artifact_point_value(a.kind, actor_id) for a in self.artifact_cargo(actor_id))
+
+    def artifact_secured(self, actor_id):
+        """Permanent deposits plus cargo carried to safety; never counts unsecured cargo."""
+        state=self._crew[actor_id]
+        return self._artifacts.deposited.get(actor_id,()) + (self.artifact_cargo(actor_id) if state.rescued else ())
 
     def artifact_error(self, actor_id, coord=None, *, choosing=False):
         if not self.artifacts_enabled:
@@ -803,7 +812,7 @@ class Match:
         """Live score from rescued crew, safe cargo, and permanent deposits."""
         if team not in self.teams:
             raise ManeuverError("Team is not participating in this match.")
-        return score_team(team, self._crew.values(),self._artifacts.cargo,self.specializations_enabled,self._artifacts.deposited)
+        return score_team(team, self._crew.values(),self._artifacts.cargo,self.specializations_enabled,self._artifacts.deposited,crew_balance=self.crew_balance)
 
     @property
     def standings(self) -> tuple[Standing, ...]:

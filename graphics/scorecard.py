@@ -1,6 +1,6 @@
 """Modal live scorecard and final expedition results."""
 from ursina import Entity, Text, Button, color, camera, window
-from game.scoring import RESCUE_VALUES, OBJECTIVES, MAX_SCORE
+from game.scoring import RESCUE_VALUES, OBJECTIVES, max_rescue_score
 from game.deployment import CREW_ROLES, CREW_PER_TEAM
 
 INK = color.rgb32(233, 247, 245)
@@ -40,9 +40,9 @@ class Scorecard(Entity):
             self.rows.append((root,rank,dot,name,safe,lost,base,bonus,total,progress,artifact))
         Entity(parent=self,model='quad',position=(0,-.244,.025),scale=(1.13,.003),color=ACCENT)
         self.rules_title=Text(parent=self,x=-.565,y=-.261,origin=(-.5,0),scale=.78,color=ACCENT,
-                             text=f"RESCUE VALUES | MAX {MAX_SCORE} POINTS")
+                             text="RESCUE VALUES")
         values="   |   ".join(f"{role} {pts}"+(f" x{CREW_ROLES.count(role)}" if CREW_ROLES.count(role)>1 else "") for role,pts in RESCUE_VALUES.items())
-        Text(parent=self, x=.565,y=-.261,origin=(.5,0),scale=.77,color=INK,text=values)
+        self.rescue_values=Text(parent=self, x=.565,y=-.261,origin=(.5,0),scale=.77,color=INK,text=values)
         Text(parent=self,x=-.565,y=-.290,origin=(-.5,0),scale=.76,color=MUTED,
              text=f"Survey +{OBJECTIVES[0].reward}: Scout + Researcher   |   Response +{OBJECTIVES[1].reward}: Engineer + Medic")
         Text(parent=self,x=-.565,y=-.317,origin=(-.5,0),scale=.76,color=MUTED,
@@ -64,7 +64,8 @@ class Scorecard(Entity):
 
     def show(self, match):
         final=match.results
-        self.rules_title.text=f"RESCUE MAX {MAX_SCORE} PTS"+(" + ARTIFACTS" if match.artifacts_enabled else "")
+        self.rescue_values.text="   |   ".join(f"{role} {pts}"+(f" x{CREW_ROLES.count(role)}" if CREW_ROLES.count(role)>1 else "") for role,pts in match.crew_balance.rescue_values.items())
+        self.rules_title.text=f"RESCUE MAX {max_rescue_score(match.crew_balance)} PTS"+(" + ARTIFACTS" if match.artifacts_enabled else "")
         self.heading.text=("THE GREAT SURGE | EXPEDITION RESULTS" if match.last_surge else
                            "EXPEDITION RESULTS" if final else "EXPEDITION SCORECARD")
         self.outcome.color=INK

@@ -9,7 +9,7 @@ from graphics.geometry import prism, cone, selection_ring
 from game.deployment import Deployment, DeploymentError, CREW_PER_TEAM
 from graphics.pieces import crew_piece, vessel_piece, cube
 from game.maneuver import Match, ManeuverError, ActionKind, VESSEL_CAPACITY
-from game.balance import ALPHA8, STANDARD
+from game.balance import ALPHA8, STANDARD, BASELINE, TUNED
 from game.catastrophe import SurgeStage
 from game.ocean import EventKind
 from game.equipment import EquipmentKind, EQUIPMENT_KEYS, EQUIPMENT_HINTS
@@ -21,7 +21,6 @@ from graphics.crew_identity import CrewIdentityOverlay
 from graphics.artifact_visuals import artifact_marker, ARTIFACT_TARGET
 from game.specializations import ROLE_HINTS
 from game.tactics import TacticKind, DEFENSIVE_TACTICS, HAND_LIMIT
-from game.scoring import RESCUE_VALUES
 from game.phases import TurnPhase, PHASE_ORDER
 from game.discoveries import DiscoveryKind
 from game.marine import CREATURE_HINTS, MAX_HULL_STRAIN
@@ -41,7 +40,7 @@ HEIGHT = {Terrain.SEA: 0, Terrain.LOWLAND: .32, Terrain.GRASSLAND: .72,
           Terrain.HIGHLAND: 1.16, Terrain.PEAK: 1.72, Terrain.STATION: .12}
 
 class IslandScene(Entity):
-    def __init__(self, seed, players=2, rising_tide=True, ocean_events=True, structured_turns=True, discoveries=True, creatures=True, shared_vessels=True, tactics=True, specializations=True, artifacts=True, catastrophe=True, pace=STANDARD, **kwargs):
+    def __init__(self, seed, players=2, rising_tide=True, ocean_events=True, structured_turns=True, discoveries=True, creatures=True, shared_vessels=True, tactics=True, specializations=True, artifacts=True, catastrophe=True, pace=STANDARD, crew_balance=TUNED, **kwargs):
         super().__init__(**kwargs)
         self.players = players
         self.rising_tide = rising_tide
@@ -55,6 +54,7 @@ class IslandScene(Entity):
         self.artifacts_enabled=artifacts
         self.catastrophe_enabled=catastrophe
         self.pace=pace
+        self.crew_balance=crew_balance
         self.board_root = None
         self.visuals = {}
         self.selected = None
@@ -210,7 +210,8 @@ class IslandScene(Entity):
         self.crew_identity.enabled=False
         self.hud_left.enabled=self.hud_right.enabled=self.hud_bottom.enabled=False
         self.role_panel.show(self.match.specializations_enabled if self.match else
-                             self.specializations_enabled and self.structured_turns)
+                             self.specializations_enabled and self.structured_turns,
+                             self.match.crew_balance if self.match else (self.crew_balance if self.structured_turns else BASELINE))
 
     def _show_tactics(self):
         self.tactic_mode=None
@@ -501,14 +502,14 @@ class IslandScene(Entity):
             occupant=self.deployment.placed_at(coord)
             boat=self.deployment.vessel_at(coord)
             if occupant:
-                lines.append(f"{occupant.crew.team.name} {occupant.crew.display_role} | {RESCUE_VALUES[occupant.crew.role]} pts")
+                lines.append(f"{occupant.crew.team.name} {occupant.crew.display_role} | {(self.crew_balance if self.structured_turns else BASELINE).rescue_values[occupant.crew.role]} pts")
             elif boat:
                 lines.append(f"Rescue vessel {boat.id} (neutral)")
         else:
             occupant=self.match.crew_at(coord)
             boat=self.match.vessel_at(coord)
             if occupant:
-                lines.append(f"{occupant.crew.team.name} {occupant.crew.display_role} | {RESCUE_VALUES[occupant.crew.role]} pts")
+                lines.append(f"{occupant.crew.team.name} {occupant.crew.display_role} | {self.match.crew_balance.rescue_values[occupant.crew.role]} pts")
                 if occupant.water is not None:
                     lines.append(f"STRANDED | {occupant.flotation} tides left")
                 if self.match.specializations_enabled:
@@ -542,7 +543,7 @@ class IslandScene(Entity):
                         if boat.hull_strain and own:
                             lines.append(f"H: repair ({match.repair_cost(boat.id)} AP)")
                     if passengers:
-                        lines.extend(f"  {p.crew.team.name} {p.crew.display_role}: {RESCUE_VALUES[p.crew.role]} pts" for p in passengers)
+                        lines.extend(f"  {p.crew.team.name} {p.crew.display_role}: {self.match.crew_balance.rescue_values[p.crew.role]} pts" for p in passengers)
                     else:
                         lines.append("Empty: dispatch costs 2+ AP")
                     if coord in match.pickups:
@@ -553,7 +554,7 @@ class IslandScene(Entity):
                         lines.append(f"Hull strain: {boat.hull_strain}/2")
                         if boat.hull_strain:
                             lines.append(('Disabled | ' if boat.hull_strain==2 else '')+f"H: repair | {self.match.repair_cost(boat.id)} AP")
-                    lines.extend(f"  {p.crew.team.name} {p.crew.display_role}: {RESCUE_VALUES[p.crew.role]} pts" for p in passengers)
+                    lines.extend(f"  {p.crew.team.name} {p.crew.display_role}: {self.match.crew_balance.rescue_values[p.crew.role]} pts" for p in passengers)
                     if not passengers:
                         lines.append("Empty: dispatch costs 2 AP")
             elif tile.terrain is Terrain.STATION:
@@ -587,7 +588,7 @@ class IslandScene(Entity):
         site=sites.get(coord)
         extra=[]
         if site:
-            extra.append(f"{site.artifact.kind.label} | {site.artifact.kind.points} pts")
+            extra.append(f"{site.artifact.kind.label} | {self.match.artifact_point_value(site.artifact.kind)} pts")
             extra.append(f"J: floats through R{site.expires}" if site.floating else
                          "J: excavate during Maneuver")
         elif self.match is not None and coord in self.match.expired_artifacts:
@@ -607,7 +608,7 @@ class IslandScene(Entity):
     def _start_match(self):
         self.match=Match(self.deployment,rising_tide=self.rising_tide,ocean_events=self.ocean_events,
                          structured_turns=self.structured_turns, discoveries=self.discoveries, creatures=self.creatures_enabled,
-                         shared_vessels=self.shared_vessels,tactics=self.tactics_enabled,specializations=self.specializations_enabled,artifacts=self.artifacts_enabled,catastrophe=self.catastrophe_enabled,pace=self.pace)
+                         shared_vessels=self.shared_vessels,tactics=self.tactics_enabled,specializations=self.specializations_enabled,artifacts=self.artifacts_enabled,catastrophe=self.catastrophe_enabled,pace=self.pace,crew_balance=self.crew_balance)
         self.actor_id=None
         self.equipment_panel.enabled=True
         self.right_panel.scale_y=.80

@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.3-beta1-update1: Character and Treasure Balance
+
+- Tune Scout rescue to 4 and Researcher rescue to 5. Engineer and Medic remain 4 and 5. Rescue-only maximum rises to 38.
+- Observatory Relics are worth 5; remove the automatic Researcher artifact premium while keeping all discovery, recovery and cargo advantages.
+- Medical aid restores up to 2 flotation for 1 AP, capped at 4; personal flotation is unchanged.
+- Preserve original Beta 1 balance via `--crew-balance beta1`; retain Standard pacing and the Great Surge.
+- Display profile-aware rescue and artifact prices and specialty descriptions.
+- Compare roles and scripted rescue/treasure policies on matched seeds, including mixed-policy teams.
+- Validation: 236 engine tests, 2-/3-/4-team offscreen graphical smoke tests and 72 completed scripted matches. Human balance acceptance remains pending.
+
 ## v0.3-beta1: Gameplay Balancing
 
 - Introduce Standard pacing: 5 AP per team turn (6 with Rally Orders) and a tide rise every four rounds. Preserve Alpha 8 pacing with `--pace alpha8` and classic-turn compatibility.

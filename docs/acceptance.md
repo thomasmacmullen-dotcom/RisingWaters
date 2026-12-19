@@ -1,5 +1,9 @@
 # Rising Waters v0.3 Beta 1 acceptance checklist
 
+For historical checks below that specify legacy crew/treasure values, launch with
+`--crew-balance beta1`. The default tuned values are tested in the Update 1
+section at the end.
+
 Open the ZIP with your working Python 3.12+ environment; run `python main.py --players 2 --start`.
 The default seed is 2026. Use a separate test run for long loss/terminal testing. Use --no-catastrophe for earlier scenarios that require sailing after complete ordinary island flooding. Run the existing tide regression checklist with `--no-events` when exact calm-water positions are needed; then test the new ocean conditions without this flag.
 
@@ -474,3 +478,25 @@ Repeat with 3 and 4 teams, then compare using `--pace alpha8`.
 - PENDING: Windows/PyCharm manual acceptance and broader human match balancing.
 - PASS: two-, three- and four-team offscreen graphical smoke tests (historical regressions plus Standard pacing, Great Surge, final-round rescue and reset).
 - PASS: 72 completed scripted matches across 6 seeds, 3 player counts, 2 paces and 2 policies. See [balance report](beta1_balance.md).
+
+## Beta 1 Update 1: Character and treasure balance
+
+Use the default launch with Standard pacing and tuned crew balance. Repeat
+with 2, 3 and 4 teams. For comparison repeat with `--crew-balance beta1`.
+
+| ID | Procedure | Expected tuned result |
+|---|---|---|
+| U101 | Inspect deployed crew, match passengers and I guide | Scout 4, Engineer 4, Medic 5, Researcher 5; three Scouts per team |
+| U102 | Open O scorecard | Rescue maximum 38, before artifacts; all objective rules unchanged |
+| U103 | Discover and excavate each treasure type | Public prices 2, 3, 5; Researcher collects the same points |
+| U104 | Use Medic K on a friendly swimmer at reserve 1 or 3 | Reserve rises to 3 or 4 respectively for 1 AP; rival and full reserves ineligible |
+| U105 | Use Researcher discovery, J excavation, two-item carry, G/J floating recovery | All former range, detection and capacity advantages remain |
+| U106 | Deposit two artifacts at a station, return to the island, recover more, then evacuate or lose the carrier | Deposits remain safe, cargo resets, no duplicate scores; only evacuation grants rescue points |
+| U107 | Play through Great Surge | 5 AP (6 with Rally), 4-round tide, same warning and one complete final round |
+| U108 | Reset and launch with alternate crew profile | Tuned persists through reset; beta1 profile restores 3/4/5/6 rescue points, relic 4, Researcher +1, aid +1, max 36 |
+| U109 | Play matched human games with rescue-first and treasure-first strategies | Record whether both approaches remain competitive and whether every role feels valuable |
+
+- PASS: 236 engine tests (231 regression plus five crew balance tests).
+- PASS: two-, three- and four-team offscreen graphical smoke tests (including tuned endgame, reset, and role guide).
+- PASS: 72 completed matched scripted games; see [balance report](beta1_update1_balance.md).
+- PENDING: human desktop acceptance and competing repeat-deposit strategies.

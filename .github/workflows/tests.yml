@@ -36,3 +36,5 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Run scripted pacing comparison
         run: python tools/playtest.py --seeds 42 --players 2 --json playtest.json
+      - name: Run scripted crew balance comparison
+        run: python tools/playtest.py --seeds 42 --players 2 --pace standard --crew-balance beta1 tuned --strategy mixed --json crew-balance.json
