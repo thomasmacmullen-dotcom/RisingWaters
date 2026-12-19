@@ -18,9 +18,10 @@ from game.tactics import (TacticKind, PREPARATION_TACTICS, DEFENSIVE_TACTICS, HA
 from game.specializations import TARGET_ABILITIES, ABILITY_COST
 from game.artifacts import ArtifactLedger, ARTIFACT_COST, DEPOSIT_COST, DEFAULT_CAPACITY, RESEARCHER_CAPACITY, RESEARCHER_BONUS
 from game.catastrophe import GreatSurge, SurgeOutcome
+from game.balance import ALPHA8, Pace
 from game.scoring import TeamScore, Standing, MatchResults, score_team, rank_scores, final_results
 
-TURN_POINTS = 4
+TURN_POINTS = ALPHA8.action_points  # Historical engine default.
 VESSEL_CAPACITY = 4
 FLOTATION_ROUNDS = 2
 
@@ -104,7 +105,7 @@ class Match:
 
     def __init__(self, deployment: Deployment, *, rising_tide: bool = True, ocean_events: bool = True,
                  structured_turns: bool = True, discoveries: bool = True, creatures: bool = True,
-                 shared_vessels: bool = True, tactics: bool = True, specializations: bool = True, artifacts: bool = True, catastrophe: bool = True):
+                 shared_vessels: bool = True, tactics: bool = True, specializations: bool = True, artifacts: bool = True, catastrophe: bool = True, pace: Pace = ALPHA8):
         if not deployment.locked or not deployment.complete:
             raise ManeuverError("Complete and lock deployment before starting.")
         self.board = deployment.board
@@ -114,8 +115,10 @@ class Match:
         self._vessels = {v.id: v for v in deployment.vessels}
         self._team_index = 0
         self._round = 1
-        self._points = TURN_POINTS
-        self._turn_budget = TURN_POINTS
+        # Classic turns intentionally preserve their historical timing.
+        self.pace = pace if structured_turns else ALPHA8
+        self._points = self.pace.action_points
+        self._turn_budget = self.pace.action_points
         self.structured_turns = structured_turns
         self.shared_vessels = bool(shared_vessels and structured_turns)
         self.specializations_enabled=bool(specializations and structured_turns)
@@ -127,7 +130,7 @@ class Match:
         self._phase = TurnPhase.PREPARATION if structured_turns else TurnPhase.MANEUVER
         self.last_collapse: CoastalOutcome | None = None
         self._coastal_grace: set[str] = set()
-        self.tide = Tide(self.board, enabled=rising_tide)
+        self.tide = Tide(self.board, enabled=rising_tide, interval=self.pace.tide_interval)
         self.surge = GreatSurge(self.board.seed,len(self.board.land),
                                catastrophe and structured_turns and rising_tide)
         self.last_tide: TideOutcome | None = None
@@ -260,7 +263,7 @@ class Match:
         if kind is TacticKind.RALLY:
             self._points+=1
             self._turn_budget+=1
-            detail="5 AP for this Maneuver"
+            detail=f"{self.turn_budget} AP for this Maneuver"
         elif kind is TacticKind.ROUTE:
             state=self.crew_at(target)
             self._route_target=state.crew.id
@@ -1175,7 +1178,7 @@ class Match:
         self._route_target=None
         self._free_repair_used=False
         self._tactic_played=False
-        self._turn_budget=TURN_POINTS
+        self._turn_budget=self.pace.action_points
         if self.finished:
             self._points = 0
             return None
@@ -1203,7 +1206,7 @@ class Match:
                     return None
             if any(c.crew.team == self.teams[self._team_index] and not c.resolved
                    for c in self._crew.values()):
-                self._points = TURN_POINTS
+                self._points = self.pace.action_points
                 self._phase=TurnPhase.PREPARATION if self.structured_turns else TurnPhase.MANEUVER
                 return self.active_team
         raise RuntimeError("Active crew exist but no playable team was found.")

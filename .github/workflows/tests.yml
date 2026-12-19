@@ -31,6 +31,8 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: Check syntax
-        run: python -m compileall -q main.py game graphics tests
+        run: python -m compileall -q main.py game graphics tests tools
       - name: Run headless game-engine test suite
         run: python -m unittest discover -s tests -v
+      - name: Run scripted pacing comparison
+        run: python tools/playtest.py --seeds 42 --players 2 --json playtest.json

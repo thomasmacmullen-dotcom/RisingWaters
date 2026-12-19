@@ -2,8 +2,9 @@
 from dataclasses import dataclass
 from types import MappingProxyType
 from game.board import Board, Hex, Terrain
+from game.balance import ALPHA8
 
-TIDE_INTERVAL = 3  # Water rises one elevation band after every three rounds.
+TIDE_INTERVAL = ALPHA8.tide_interval  # Historical default for engine callers.
 
 
 @dataclass(frozen=True)
@@ -29,7 +30,10 @@ class CoastalStress:
 class Tide:
     """Erosion affects only exposed land; exposure is snapshotted each round."""
 
-    def __init__(self, board: Board, *, enabled: bool = True):
+    def __init__(self, board: Board, *, enabled: bool = True, interval: int = TIDE_INTERVAL):
+        if type(interval) is not int or interval < 1:
+            raise ValueError("Tide interval must be a positive integer.")
+        self.interval = interval
         self.board = board
         self.enabled = enabled
         self._rounds = 0
@@ -40,6 +44,10 @@ class Tide:
     @property
     def completed_rounds(self) -> int:
         return self._rounds
+
+    @property
+    def rounds_until_rise(self) -> int:
+        return self.interval - self._rounds % self.interval
 
     @property
     def level(self) -> int:
@@ -99,7 +107,7 @@ class Tide:
         """Erosion forecast for next tide phase, assuming no state changes."""
         if not self.enabled or not self.exposed(coord):
             return 0
-        next_level = (self._rounds + 1) // TIDE_INTERVAL
+        next_level = (self._rounds + 1) // self.interval
         elevation = self.board.tiles[coord].elevation
         return max(0, next_level - elevation + 1) if next_level >= elevation else 0
 
@@ -108,7 +116,7 @@ class Tide:
         previous = self._level
         if not self.enabled:
             return FloodReport(self._rounds, 0, False, (), ())
-        self._level = self._rounds // TIDE_INTERVAL
+        self._level = self._rounds // self.interval
         # Calculate all pressure before changing the coastline. Newly exposed
         # cells cannot cascade within the same tide phase.
         affected = []

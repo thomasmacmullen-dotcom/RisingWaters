@@ -1,9 +1,9 @@
-# Rising Waters v0.3 Alpha 8 acceptance checklist
+# Rising Waters v0.3 Beta 1 acceptance checklist
 
 Open the ZIP with your working Python 3.12+ environment; run `python main.py --players 2 --start`.
 The default seed is 2026. Use a separate test run for long loss/terminal testing. Use --no-catastrophe for earlier scenarios that require sailing after complete ordinary island flooding. Run the existing tide regression checklist with `--no-events` when exact calm-water positions are needed; then test the new ocean conditions without this flag.
 
-The earlier acceptance sections are retained as regression cases: add `--no-artifacts` to isolate prior builds, and `--no-specializations` for the original uniform crew movement, flotation, repair and recovery costs where appropriate. Test the default expanded roster with the final section. Prior four-person scoring and roster checks are updated below.
+The earlier acceptance sections are retained as regression cases: add `--pace alpha8` for historical AP budgets and tide intervals, including when exact steps expect a three-round tide. add `--no-artifacts` to isolate prior builds, and `--no-specializations` for the original uniform crew movement, flotation, repair and recovery costs where appropriate. Test the default expanded roster with the final section. Prior four-person scoring and roster checks are updated below.
 
 ## Shared vessel control acceptance (legacy role regression)
 
@@ -450,3 +450,27 @@ The default game starts with the surge enabled.
 - PASS: 224 engine tests (9 new and 215 regression).
 - PASS: full offscreen graphical tests for 2, 3 and 4 teams: warning, full final round, final-round rescue, terminal results and board reset.
 - PENDING: manual Windows/PyCharm playtesting and threshold/fleet/pacing balance.
+
+## Beta 1: Standard pacing
+
+Run `python main.py --seed 2026 --players 2 --start` (Standard by default).
+Repeat with 3 and 4 teams, then compare using `--pace alpha8`.
+
+| ID | Procedure | Expected result |
+|---|---|---|
+| B01 | Start Standard match; inspect left HUD | v0.3 Beta 1, Standard, 5 AP ready, first rise in 4 rounds |
+| B02 | Enter Maneuver and spend AP | Correct deductions from 5; actions that cost more than remaining AP stay illegal |
+| B03 | Advance to next team | 5 AP restored; no unspent AP carries over |
+| B04 | Acquire Rally Orders and play in Preparation | 6 AP ready, 6/6 in Maneuver, subsequent team has 5 |
+| B05 | Play four complete rounds in isolated match | Countdown 4, 3, 2, 1, 4; tide remains level 0 through round 3 then rises to level 1; coastal stress and flotation still resolve normally |
+| B06 | Reach Great Surge warning | Full next-round deadline and usual 5 AP on each surviving team's final turn |
+| B07 | Reset, change seed, or change player count | Same pacing profile, fresh state and countdown |
+| B08 | Launch with `--pace alpha8` or `--classic-turns` | 4 AP, 3-round tide interval |
+| B09 | Launch with `--calm` | 5 AP in structured mode, no tide or surge |
+| B10 | Complete paired human matches for a fixed seed | Record rounds, rescues, banked artifacts, score and perceived tension; compare profiles, not just winners |
+| B11 | Run `python tools/playtest.py --seeds 42 --players 2 --json playtest.json` | Two complete deterministic results, one for each profile; resolved plus unresolved crew equals roster size |
+
+- PASS: 231 engine tests (7 Beta 1 and 224 regression).
+- PENDING: Windows/PyCharm manual acceptance and broader human match balancing.
+- PASS: two-, three- and four-team offscreen graphical smoke tests (historical regressions plus Standard pacing, Great Surge, final-round rescue and reset).
+- PASS: 72 completed scripted matches across 6 seeds, 3 player counts, 2 paces and 2 policies. See [balance report](beta1_balance.md).

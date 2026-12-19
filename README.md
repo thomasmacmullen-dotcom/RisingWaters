@@ -1,6 +1,6 @@
 # Rising Waters
 
-**Version 0.3 Alpha 8: Catastrophic Endgame**
+**Version 0.3 Beta 1: Gameplay Balancing**
 
 [![Engine tests](https://github.com/thomasmacmullen-dotcom/RisingWaters/actions/workflows/tests.yml/badge.svg)](https://github.com/thomasmacmullen-dotcom/RisingWaters/actions/workflows/tests.yml)
 
@@ -28,6 +28,45 @@ The island erodes and submerges during play, while predictable ocean events cont
 ![Immediately submerged coastal hex and stranded crew in the ocean activity phase](docs/coastal_submerged_preview.png)
 
 ![Crew specialization guide](docs/crew_guide_preview.png)
+
+## Beta 1: Gameplay balancing
+
+The default desktop match uses **Standard** pacing. The old rules remain
+available for direct comparisons using the same island seed and roster.
+
+| Rule | Alpha 8 | Beta 1 Standard |
+|---|---:|---:|
+| Base AP per team turn | 4 | 5 |
+| With Rally Orders | 5 | 6 |
+| Rounds between tide level increases | 3 | 4 |
+| Hidden Great Surge threshold | 45–60% | 45–60% |
+| Full final round | Yes | Yes |
+
+The HUD identifies the profile and uses its actual AP budget and tide countdown.
+Player-selected erosion, round-end flotation and drift, creature activation,
+equipment, boat capacity, crew roles, treasure values, and rescue/station
+scoring are unchanged. Resetting retains the selected pace. Classic turns
+intentionally retain Alpha 8 AP and tide timing.
+
+```powershell
+python main.py --seed 2026 --players 2 --start
+python main.py --seed 2026 --players 2 --start --pace alpha8
+```
+
+Before changing individual character and treasure values, use the headless
+scripted comparison tool and manual matches to evaluate pacing:
+
+```powershell
+python tools/playtest.py --seeds 7 12 42 99 314 2026 --json playtest.json
+python tools/playtest.py --strategy rescue --no-hazards
+```
+
+See [Beta 1 balance report](docs/beta1_balance.md) for results, limitations
+and the manual test plan. This is a development-only scripted benchmark, not
+an in-game AI opponent. Direct Python callers of Match or Tide retain the
+historical defaults unless they explicitly pass STANDARD or the desired interval.
+
+![Beta 1 Standard pacing on the board](docs/beta1_standard_preview.png)
 
 ## The Great Surge (Alpha 8)
 
@@ -112,12 +151,12 @@ python main.py --players 2 --start
 
 Press Enter to advance through each phase, not to skip the entire turn. In Coastal Collapse,
 click a highlighted eligible hex and press Enter to apply stress. During Ocean Activity,
-press Enter to activate the forecast creature, resolve the turn and advance. With two players, six completed turns
-(three rounds) cause the first automatic water-level rise, but player-selected
+press Enter to activate the forecast creature, resolve the turn and advance. With two players, eight completed turns
+(four rounds in Standard; six turns with Alpha 8 pacing) cause the first automatic water-level rise, but player-selected
 coastal collapse can flood land earlier. To manually choose deployment, run
 `python main.py`, place crew with Space, fill remaining slots with F and press Enter.
 
-Optional flags: `--seed 42`, `--players 2|3|4`, `--auto-deploy` (fill setup but wait to start),
+Optional flags: `--pace standard|alpha8`, `--seed 42`, `--players 2|3|4`, `--auto-deploy` (fill setup but wait to start),
 `--start` (fill and start), `--no-events` (keep both forms of erosion, disable ocean
 weather events, but still permit creatures), `--no-creatures` (disable mobile threats), `--no-discoveries` (keep phase structure and flooding without discoveries), `--no-tactics` (restore the Alpha 4 discovery distribution), `--no-specializations` (restore Alpha 5 crew abilities and movement), `--no-catastrophe` (retains gradual flooding without a terminal surge), `--no-artifacts` (disable artifact recovery and scoring), `--legacy-vessels` (Alpha 3 open-helm rules, no direct transfers or voluntary abandonment), `--calm` (disable all flooding, weather and marine threats), and
 `--classic-turns` (the v0.2 Alpha 4 turn flow, with automatic tide only and one Enter
@@ -131,7 +170,7 @@ and contextual controls are displayed on the board.
 | Phase | What the player does | Completion |
 |---|---|---|
 | 1. Preparation | Inspect crew, equipment and forecast. Play one held Preparation note or configure defensive notes. No moves or equipment use yet. | Enter begins Maneuver |
-| 2. Maneuver | Spend up to four action points (five with Rally Orders) on movement, boarding, rescue, gear, supply and artifact recovery, treasure deposits, vessel repair, transfers, deliberate water entry and crew specialties. Unused AP are forfeited when leaving. | Enter begins Coastal Collapse |
+| 2. Maneuver | Spend up to five action points (six with Rally Orders; four/five in Alpha 8 pacing) on movement, boarding, rescue, gear, supply and artifact recovery, treasure deposits, vessel repair, transfers, deliberate water entry and crew specialties. Unused AP are forfeited when leaving. | Enter begins Coastal Collapse |
 | 3. Coastal Collapse | Select one eligible coastal hex and confirm a point of structural damage. | Click highlighted hex, then Enter; if none exist, Enter skips |
 | 4. Ocean Activity | Review the next creature, weather forecast and collapse outcome. | Enter activates one creature and advances to next team; normal tide and drift resolve only at round wrap |
 
@@ -225,7 +264,7 @@ cancels targeting without consuming the note. T reopens the panel.
 
 | Note | Use | Effect |
 |---|---|---|
-| Rally Orders | Preparation | Increases the current turn's maneuver budget from 4 to 5 AP. |
+| Rally Orders | Preparation | Increases the current turn's maneuver budget by 1 AP (Standard 5 to 6). |
 | Route Plan | Preparation | Select your own unresolved crew on land or in water. Their next move that normally costs 2+ AP costs one less, minimum 1 AP. Unused discount expires at turn end. |
 | Wreckage Clearance | Preparation | Removes one discovered wreckage obstacle within two hexes of your own unresolved crew, including crew aboard a vessel. |
 | Rescue Beacon | Automatic reaction | Cancels one Reef Stalker attack on your swimmer. |
@@ -595,11 +634,11 @@ than random instant losses.
 
 ## The Rising Tide
 
-Each team has six crew and four action points during Maneuver. At the end of each
+Each team has six crew and five action points during Standard Maneuver (four in Alpha 8 pacing). At the end of each
 complete round, the automatic tide resolves once, after all remaining teams have
 completed Ocean Activity. Player-selected erosion occurs separately during Coastal Collapse.
 
-- Water starts at level 0 and rises by one elevation band every **three completed rounds**.
+- Water starts at level 0 and rises by one elevation band every **four completed rounds** in Standard (**three** with Alpha 8 or classic turns).
 - Only dry land adjacent to natural ocean or already-submerged terrain is exposed.
 - If exposed land's elevation is at or below the current water level, it loses integrity:
   `pressure = water level - elevation + 1`.
@@ -770,6 +809,9 @@ RisingWaters/
 │   ├── deployment.py        # Teams and starting pieces
 │   ├── maneuver.py          # Match, crew states and legal actions
 │   ├── tide.py              # Flooding, exposure and integrity
+│   ├── balance.py           # Explicit pacing profiles
+│   ├── playtest.py          # Deterministic scripted match benchmark
+│   ├── catastrophe.py       # Great Surge warning and resolution
 │   ├── ocean.py             # Seeded events, forecasts, and drift
 │   ├── equipment.py         # Gear types, stock, controls and cap
 │   ├── scoring.py           # Crew values, objective progress, rankings and winners
@@ -807,9 +849,13 @@ RisingWaters/
 │   ├── test_artifacts.py
 │   ├── test_hidden_artifacts.py
 │   ├── test_treasure_expeditions.py
+│   ├── test_balance.py
 │   ├── test_catastrophe.py
 │   └── test_expanded_crew.py
+├── tools/
+│   └── playtest.py          # Headless comparison CLI
 ├── docs/
+│   ├── beta1_balance.md
 │   ├── acceptance.md
 │   └── rendered milestone previews
 └── requirements.txt
@@ -817,8 +863,8 @@ RisingWaters/
 
 Run: `python -m unittest discover -s tests -v`.
 
-All 224 engine tests passed, including nine new catastrophic-endgame cases
-and 215 regression tests. The structured-turn tests cover strict
+All 231 engine tests passed, including seven new pacing and scripted-playtest cases
+and 224 regression tests. The structured-turn tests cover strict
 phase transitions, eligibility/elevation, invalid targets, immediate stranding,
 flotation grace, jackets, boarding, no-target skips, round wrap, complete
 structured matches, and combined event/tide/occupancy invariants. The 2-, 3-
@@ -830,4 +876,4 @@ Desktop interaction still needs manual acceptance testing.
 
 ## Next milestone
 
-**v0.3 Beta 1: Gameplay Balancing.** Evaluate full-match pacing, treasure and rescue incentives, roles, vessels, and catastrophe timing.
+**v0.3 Beta 1 acceptance and balancing updates.** Evaluate full human matches and repeat treasure expeditions, then tune roles, vessels, scoring or catastrophe timing only where evidence supports a change.

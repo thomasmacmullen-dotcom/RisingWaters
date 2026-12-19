@@ -1,2 +1,2 @@
 """Engine-independent game model for Rising Waters."""
-VERSION = "0.3 Alpha 8"
+VERSION = "0.3 Beta 1"
