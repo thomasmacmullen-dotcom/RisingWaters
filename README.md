@@ -1,6 +1,6 @@
 # Rising Waters
 
-**Version 0.3 Beta 1: Gameplay Balancing**
+**Version 0.3 Beta 1 Update 1: Character and Treasure Balance**
 
 [![Engine tests](https://github.com/thomasmacmullen-dotcom/RisingWaters/actions/workflows/tests.yml/badge.svg)](https://github.com/thomasmacmullen-dotcom/RisingWaters/actions/workflows/tests.yml)
 
@@ -29,6 +29,41 @@ The island erodes and submerges during play, while predictable ocean events cont
 
 ![Crew specialization guide](docs/crew_guide_preview.png)
 
+## Beta 1 Update 1: Character and treasure balance
+
+Standard pacing is unchanged. The desktop default now uses the tuned crew
+profile; the complete Beta 1 point and medical-aid rules remain available via
+`--crew-balance beta1`. Profiles are independent of pacing and survive resets.
+
+| Rule | Beta 1 | Tuned (default) |
+|---|---:|---:|
+| Scout rescue | 3 | 4 |
+| Engineer rescue | 4 | 4 |
+| Medic rescue | 5 | 5 |
+| Researcher rescue | 6 | 5 |
+| Bronze Seal | 2 | 2 |
+| Tideglass Map | 3 | 3 |
+| Observatory Relic | 4 | 5 |
+| Researcher bonus per secured item | +1 | 0 |
+| Medical aid (1 AP, cap 4) | +1 | +2 |
+| Maximum crew + objective points | 36 | 38 |
+
+The Researcher still detects adjacent treasure, excavates from adjacent dry
+land, recovers floating items within two hexes, and carries two artifacts.
+The Medic's personal water-entry bonus remains +1; only targeted aid changes.
+All six crew slots, objective bonuses, artifact distribution, deposits, vessel
+rules, tide pacing and Great Surge mechanics remain unchanged.
+
+```powershell
+python main.py --seed 2026 --players 2 --start
+python main.py --seed 2026 --players 2 --start --crew-balance beta1
+python tools/playtest.py --pace standard --crew-balance beta1 tuned --strategy mixed --seeds 7 12 42 99 314 2026 --json crew-balance.json
+```
+
+See [Update 1 balance report](docs/beta1_update1_balance.md) and the
+[acceptance checklist](docs/acceptance.md#beta-1-update-1-character-and-treasure-balance).
+Tuned values are provisional pending human playtesting.
+
 ## Beta 1: Gameplay balancing
 
 The default desktop match uses **Standard** pacing. The old rules remain
@@ -44,8 +79,8 @@ available for direct comparisons using the same island seed and roster.
 
 The HUD identifies the profile and uses its actual AP budget and tide countdown.
 Player-selected erosion, round-end flotation and drift, creature activation,
-equipment, boat capacity, crew roles, treasure values, and rescue/station
-scoring are unchanged. Resetting retains the selected pace. Classic turns
+equipment and boat capacity are unchanged by pacing. Crew and artifact scoring
+are controlled independently by the crew balance profile. Resetting retains the selected pace. Classic turns
 intentionally retain Alpha 8 AP and tide timing.
 
 ```powershell
@@ -53,8 +88,7 @@ python main.py --seed 2026 --players 2 --start
 python main.py --seed 2026 --players 2 --start --pace alpha8
 ```
 
-Before changing individual character and treasure values, use the headless
-scripted comparison tool and manual matches to evaluate pacing:
+The original headless pacing comparison remains available:
 
 ```powershell
 python tools/playtest.py --seeds 7 12 42 99 314 2026 --json playtest.json
@@ -63,8 +97,9 @@ python tools/playtest.py --strategy rescue --no-hazards
 
 See [Beta 1 balance report](docs/beta1_balance.md) for results, limitations
 and the manual test plan. This is a development-only scripted benchmark, not
-an in-game AI opponent. Direct Python callers of Match or Tide retain the
-historical defaults unless they explicitly pass STANDARD or the desired interval.
+an in-game AI opponent. Direct Python callers of Match or Tide retain the historical pacing defaults
+unless they explicitly pass STANDARD or the desired interval. Direct Match
+callers also retain the baseline crew profile unless they pass TUNED.
 
 ![Beta 1 Standard pacing on the board](docs/beta1_standard_preview.png)
 
@@ -397,13 +432,13 @@ no additional activation.
 
 | Role | Ability | Details |
 |---|---|---|
-| Scout (3 pts) | Trail sense | Uphill walking costs 1 AP (instead of 2). Any Route Plan discount remains unused if a move already costs 1 AP. |
+| Scout (4 pts) | Trail sense | Uphill walking costs 1 AP (instead of 2). Any Route Plan discount remains unused if a move already costs 1 AP. |
 | Scout | Survey (K, 1 AP) | While on dry land, inspect one adjacent unsurveyed dry land hex's hidden discovery. The result stays in the active team's private inspector knowledge until submergence. No item is revealed publicly or collected; the discovery remains in the deck. |
 | Engineer (4 pts) | Hull expertise (H) | Select a damaged vessel carrying your Engineer. One hull strain is repaired for 0 AP once per team's turn, even at 0 remaining AP or without helm control. Further repairs cost 1 AP; the free repair does not carry forward. |
 | Engineer | Reinforce (K, 1 AP) | While on dry land, restore 1 integrity to adjacent damaged, dry land, never above its original stability. Already flooded or undamaged tiles are not targets. |
 | Medic (5 pts) | Water survival | Whenever entering water, starts with 3 flotation instead of 2, or 4 with a prepared Life Jacket. Swimming between water hexes does not reset reserve. |
-| Medic | Medical aid (K, 1 AP) | Restore 1 flotation to a different friendly swimmer on an adjacent hex, up to the cap of 4. Aid works from land, a boat, or while swimming. |
-| Researcher (6 pts) | Extended recovery (G, 1 AP) | Select the Researcher directly to recover an eligible floating pickup within two hexes. If aboard, use Tab to select the Researcher instead of the boat. The vessel's own recovery range remains one hex. |
+| Medic | Medical aid (K, 1 AP) | Restore up to 2 flotation to a different friendly swimmer on an adjacent hex, up to the cap of 4. Aid works from land, a boat, or while swimming. |
+| Researcher (5 pts) | Extended recovery (G, 1 AP) | Select the Researcher directly to recover an eligible floating pickup within two hexes. If aboard, use Tab to select the Researcher instead of the boat. The vessel's own recovery range remains one hex. |
 
 Survey knowledge is private to the active team in the UI. In hot-seat play,
 players should still avoid looking at an opponent's turn. Survey does not
@@ -427,11 +462,11 @@ Twelve unique artifacts are distributed during procedural island generation,
 with the same sites for the same seed. Four of each type prefer their respective
 elevation band (another dry location is used if needed).
 
-| Artifact | Preferred terrain | Secured points | Researcher |
+| Artifact | Preferred terrain | Tuned secured points | Beta 1 / Researcher |
 |---|---|---:|---:|
-| Bronze Seal | Lowlands | 2 | 3 |
-| Tideglass Map | Grasslands | 3 | 4 |
-| Observatory Relic | Highlands / peaks | 4 | 5 |
+| Bronze Seal | Lowlands | 2 | 2 / 3 |
+| Tideglass Map | Grasslands | 3 | 3 / 4 |
+| Observatory Relic | Highlands / peaks | 5 | 4 / 5 |
 
 **Treasure is hidden during deployment.** Neither the board nor the tile
 inspector reveals artifact sites, even when crew are placed on them. When
@@ -467,13 +502,13 @@ deployment locks, all starting positions are explored simultaneously.
 Deposits award no crew rescue points or rescue objectives, and do not grant a
 safe haven or restore flotation. Secured treasure cannot be lost even if the
 original carrier later perishes. Undeposited cargo is lost with a lost carrier.
-A Researcher retains the +1 bonus per secured artifact on either delivery path.
+In the optional Beta 1 crew profile, a Researcher retains the +1 bonus per
+secured artifact on either delivery path. Tuned uses the same prices for all roles.
 Multiple trips are permitted while the character survives; each artifact can
 only be secured once.
 
 Ordinary crew carry one artifact and excavate only the site they stand on.
-The Researcher carries two, can excavate from adjacent dry land, and earns
-one additional point per secured artifact. Any selected crew member may
+The Researcher carries two and can excavate from adjacent dry land. Any selected crew member may
 recover floating artifacts from within one hex, including the same hex.
 Researchers can recover from within two hexes. Select a passenger, not the
 boat itself, to recover artifacts. Cargo stays with its carrier through
@@ -509,10 +544,10 @@ values. The left HUD shows each team's live total and safe/lost counts.
 
 | Crew role | Count | Rescue points each | Total |
 |---|---:|---:|---:|
-| Scout | 3 | 3 | 9 |
+| Scout | 3 | 4 | 12 |
 | Engineer | 1 | 4 | 4 |
 | Medic | 1 | 5 | 5 |
-| Researcher | 1 | 6 | 6 |
+| Researcher | 1 | 5 | 5 |
 
 Each team has the same four optional public expedition objectives. They reward
 different rescue plans without giving any team an inherent scoring advantage.
@@ -525,7 +560,8 @@ Bonuses are awarded once, as soon as the conditions are satisfied.
 | Rescue Network | Evacuate own crew at two distinct rescue stations | +2 |
 | Full Evacuation | Rescue all six team members | +4 |
 
-A team can earn up to **36 rescue points**: 24 from crew plus 12 from completed objectives.
+A team can earn up to **38 rescue points**: 26 from crew plus 12 from completed objectives
+with tuned balance (36 with the original Beta 1 crew profile).
 Secured artifacts add extra points on top of that rescue-only maximum.
 There is no point deduction for a lost crew member; that member's unearned points
 and possible bonuses are simply lost. Progress is calculated from each team's
@@ -856,6 +892,7 @@ RisingWaters/
 │   └── playtest.py          # Headless comparison CLI
 ├── docs/
 │   ├── beta1_balance.md
+│   ├── beta1_update1_balance.md
 │   ├── acceptance.md
 │   └── rendered milestone previews
 └── requirements.txt

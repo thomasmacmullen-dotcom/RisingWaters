@@ -5,17 +5,14 @@ when the member reaches an offshore station. Every team pursues the same
 objective menu, so seed, team color and player order never change potential score.
 """
 from dataclasses import dataclass
-from types import MappingProxyType
 from typing import Iterable, TYPE_CHECKING
 from game.deployment import Team, CREW_PER_TEAM, CREW_ROLES
-from game.artifacts import RESEARCHER_BONUS
+from game.balance import BASELINE, CrewBalance
 
 if TYPE_CHECKING:
     from game.maneuver import CrewState
 
-RESCUE_VALUES = MappingProxyType({
-    "Scout": 3, "Engineer": 4, "Medic": 5, "Researcher": 6,
-})
+RESCUE_VALUES = BASELINE.rescue_values
 
 
 @dataclass(frozen=True)
@@ -33,7 +30,11 @@ OBJECTIVES = (
     Objective("Rescue Network", "Network", "Use two different rescue stations", 2, 2),
     Objective("Full Evacuation", "Full crew", f"Rescue all {CREW_PER_TEAM} crew", CREW_PER_TEAM, 4),
 )
-MAX_SCORE = sum(RESCUE_VALUES[role] for role in CREW_ROLES) + sum(o.reward for o in OBJECTIVES)
+def max_rescue_score(balance: CrewBalance = BASELINE):
+    return sum(balance.rescue_values[role] for role in CREW_ROLES) + sum(o.reward for o in OBJECTIVES)
+
+
+MAX_SCORE = max_rescue_score()
 
 
 @dataclass(frozen=True)
@@ -86,7 +87,7 @@ class MatchResults:
     winners: tuple[Team, ...]
 
 
-def score_team(team: Team, states: Iterable["CrewState"], cargo=None, researcher_bonus=False, deposited=None) -> TeamScore:
+def score_team(team: Team, states: Iterable["CrewState"], cargo=None, researcher_bonus=False, deposited=None, *, crew_balance: CrewBalance = BASELINE) -> TeamScore:
     own = tuple(s for s in states if s.crew.team == team)
     safe = tuple(s for s in own if s.rescued)
     roles = {s.crew.role for s in safe}
@@ -104,11 +105,11 @@ def score_team(team: Team, states: Iterable["CrewState"], cargo=None, researcher
     secured_by_crew=[(s, deposited.get(s.crew.id,())+
                       (cargo.get(s.crew.id,()) if s.rescued else ())) for s in own]
     secured=sum(len(items) for s,items in secured_by_crew)
-    artifact_points=sum(a.kind.points+int(researcher_bonus and s.crew.role=="Researcher")*RESEARCHER_BONUS
+    artifact_points=sum(crew_balance.artifact_points(a.kind, researcher=researcher_bonus and s.crew.role=="Researcher")
                         for s,items in secured_by_crew for a in items)
     carried=sum(len(cargo.get(s.crew.id,())) for s in own if not s.resolved)
     return TeamScore(team, len(safe), sum(s.lost for s in own),
-                     sum(RESCUE_VALUES[s.crew.role] for s in safe), objectives,
+                     sum(crew_balance.rescue_values[s.crew.role] for s in safe), objectives,
                      artifact_points,secured,carried)
 
 

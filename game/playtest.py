@@ -7,7 +7,7 @@ same deployment, hazards, deterministic coastal policy and tie resolution.
 """
 from collections import Counter, deque
 from dataclasses import dataclass
-from game.balance import ALPHA8, Pace
+from game.balance import ALPHA8, Pace, BASELINE, CrewBalance
 from game.board import generate_board
 from game.deployment import Deployment
 from game.equipment import EquipmentKind
@@ -33,6 +33,8 @@ class PlaytestResult:
     final_round: int | None
     actions: dict[str, int]
     team_scores: tuple[dict, ...]
+    crew_balance: str
+    roles: dict[str, dict[str, int]]
 
 
 def _distances(goals, passable):
@@ -65,7 +67,7 @@ def choose_move(match, treasure=False):
         cid = s.crew.id
         for a in actions[cid]:
             if a.kind is ActionKind.EVACUATE:
-                offer(100 + match.artifact_value(cid), cid, a.destination)
+                offer(100 + match.artifact_value(cid) + match.crew_balance.rescue_values[s.crew.role], cid, a.destination)
             elif a.kind is ActionKind.BOARD:
                 boat = match.vessel_at(a.destination)
                 count = match.passenger_counts(boat.id)
@@ -77,7 +79,12 @@ def choose_move(match, treasure=False):
             offer(79, cid, None, "raft")
         if treasure and match.round != match.surge.final_round:
             for h in match.artifact_targets(cid):
-                offer(69 + match.artifact_sites[h].artifact.kind.points, cid, h, "artifact")
+                offer(69 + match.artifact_point_value(match.artifact_sites[h].artifact.kind, cid), cid, h, "artifact")
+        if match.actor_specialty(cid) == "Medic":
+            for h in match.specialty_targets(cid):
+                patient = match.crew_at(h)
+                if patient.flotation == 1:
+                    offer(80, cid, h, "aid")
     land_occupied = {s.land for s in match.crew.values() if s.land is not None}
     water_occupied = {s.water for s in match.crew.values() if s.water is not None}
     boat_coords = {v.coord for v in match.vessels.values()}
@@ -154,16 +161,18 @@ def choose_move(match, treasure=False):
 
 
 def simulate(seed, players, pace: Pace = ALPHA8, *, strategy="treasure", hazards=True,
-             max_rounds=40):
+             max_rounds=40, crew_balance: CrewBalance = BASELINE):
     """Run a complete match with no GUI. Capped runs are reported, never fabricated."""
-    if strategy not in ("rescue", "treasure"):
-        raise ValueError("Choose rescue or treasure.")
+    if strategy not in ("rescue", "treasure", "mixed"):
+        raise ValueError("Choose rescue, treasure or mixed.")
     if type(max_rounds) is not int or max_rounds < 1:
         raise ValueError("Maximum rounds must be positive.")
     deployment = Deployment(generate_board(seed), players)
     deployment.auto_fill()
     deployment.lock()
-    m = Match(deployment, pace=pace, ocean_events=hazards, creatures=hazards)
+    m = Match(deployment, pace=pace, ocean_events=hazards, creatures=hazards, crew_balance=crew_balance)
+    policies = {team: ("treasure" if (seed + i) % 2 == 0 else "rescue")
+                if strategy == "mixed" else strategy for i, team in enumerate(m.teams)}
     turns = 0
     last_round = 0
     counts = Counter()
@@ -172,7 +181,7 @@ def simulate(seed, players, pace: Pace = ALPHA8, *, strategy="treasure", hazards
         last_round = m.round
         m.advance_phase()
         while m.points and not m.finished:
-            action = choose_move(m, treasure=strategy == "treasure")
+            action = choose_move(m, treasure=policies[m.active_team] == "treasure")
             if action is None:
                 break
             kind, actor, h = action
@@ -181,6 +190,9 @@ def simulate(seed, players, pace: Pace = ALPHA8, *, strategy="treasure", hazards
             elif kind == "artifact":
                 m.recover_artifact(actor, h)
                 counts["Recover artifact"] += 1
+            elif kind == "aid":
+                m.use_specialty(actor, h)
+                counts["Medical aid"] += 1
             elif kind == "repair":
                 m.repair(actor)
                 counts["Repair"] += 1
@@ -201,11 +213,22 @@ def simulate(seed, players, pace: Pace = ALPHA8, *, strategy="treasure", hazards
         if not m.finished:
             m.advance_phase()
     scores = [m.score(team) for team in m.teams]
+    roles = {}
+    for state in m.crew.values():
+        cid = state.crew.id
+        role = state.crew.role
+        row = roles.setdefault(role, dict(deployed=0, rescued=0, lost=0, secured_artifacts=0, artifact_points=0))
+        row["deployed"] += 1
+        row["rescued"] += int(state.rescued)
+        row["lost"] += int(state.lost)
+        items = m.artifact_secured(cid)
+        row["secured_artifacts"] += len(items)
+        row["artifact_points"] += sum(m.artifact_point_value(a.kind, cid) for a in items)
     return PlaytestResult(seed, players, m.pace.key, strategy, hazards, last_round, turns,
                           m.rescued_count(), m.lost_count(), sum(not s.resolved for s in m.crew.values()),
                           sum(s.secured_artifacts for s in scores), sum(s.artifact_points for s in scores),
                           sum(s.total for s in scores), m.last_surge is not None, m.surge.final_round,
                           dict(sorted(counts.items())), tuple(
-                              {"team": s.team.name, "rescued": s.rescued, "lost": s.lost,
+                              {"team": s.team.name, "strategy": policies[s.team], "rescued": s.rescued, "lost": s.lost,
                                "artifact_points": s.artifact_points, "total": s.total}
-                              for s in scores))
+                              for s in scores), m.crew_balance.key, roles)

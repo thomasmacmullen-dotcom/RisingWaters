@@ -1,6 +1,6 @@
 """Crew specialty reference panel."""
 from ursina import Entity, Text, Button, color, camera, window
-from game.scoring import RESCUE_VALUES
+from game.balance import BASELINE
 from game.deployment import CREW_ROLES
 from graphics.crew_identity import ROLE_CODES
 
@@ -22,13 +22,15 @@ class RolePanel(Entity):
         Entity(parent=self,model="quad",position=(0,.407,.02),scale=(1.24,.006),color=ACCENT)
         Text(parent=self,text="CREW SPECIALIZATIONS",origin=(0,0),y=.355,scale=1.18,color=ACCENT)
         self.summary=Text(parent=self,origin=(0,0),y=.300,scale=.87,color=MUTED)
+        self.values={}
+        self.targeted={}
         for i,(role,passive,targeted) in enumerate(ROWS):
             row=Entity(parent=self,y=.211-i*.136)
             Entity(parent=row,model="quad",position=(0,-.029,.025),scale=(1.13,.123),color=color.rgb32(24,45,57))
             Text(parent=row,text=f"{role} ({ROLE_CODES[role]})" + (f" x{CREW_ROLES.count(role)} per team" if CREW_ROLES.count(role)>1 else ""),x=-.54,y=.021,scale=1.04,color=INK)
-            Text(parent=row,text=f"{RESCUE_VALUES[role]} rescue pts",x=.54,y=.018,origin=(.5,0),scale=.84,color=color.rgb32(255,210,120))
+            self.values[role]=Text(parent=row,text=f"{BASELINE.rescue_values[role]} rescue pts",x=.54,y=.018,origin=(.5,0),scale=.84,color=color.rgb32(255,210,120))
             Text(parent=row,text=passive,x=-.54,y=-.019,scale=.82,color=MUTED)
-            Text(parent=row,text=targeted,x=-.54,y=-.054,scale=.79,color=MUTED)
+            self.targeted[role]=Text(parent=row,text=targeted,x=-.54,y=-.054,scale=.79,color=MUTED)
         Text(parent=self,text="K/G/J/B: explicit targeting; C cancels. Use specialty actions in Maneuver.",x=-.55,y=-.325,scale=.76,color=ACCENT)
         Text(parent=self,text="I / Esc to close",x=-.55,y=-.373,origin=(-.5,0),scale=.72,color=MUTED)
         Button(parent=self,text="Back to game",position=(.407,-.373,-.025),scale=(.31,.045),
@@ -39,7 +41,13 @@ class RolePanel(Entity):
         self.scale=scale
         self.shade.scale=(window.aspect_ratio/scale+.02,1/scale+.02)
 
-    def show(self,enabled):
-        self.summary.text="Select your own crew during Maneuver." if enabled else "Specialties disabled in this practice mode."
+    def show(self,enabled,balance=BASELINE):
+        self.summary.text=(balance.label+" | Select your own crew during Maneuver." if enabled else
+                           balance.label+" | Specialties disabled in this practice mode.")
+        for role,points in balance.rescue_values.items():
+            self.values[role].text=f"{points} rescue pts"
+        self.targeted["Medic"].text=f"K: give an adjacent friendly swimmer +{balance.medical_aid} flotation, max 4 (1 AP)."
+        self.targeted["Researcher"].text=("J: adjacent dry site; carry 2 artifacts"+
+            (f", +{balance.researcher_bonus} each secured." if balance.researcher_bonus else "; standard artifact prices."))
         self.resize()
         self.enabled=True

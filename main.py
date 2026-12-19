@@ -2,7 +2,7 @@
 import argparse
 from pathlib import Path
 from game import VERSION
-from game.balance import ALPHA8, STANDARD, PACES
+from game.balance import ALPHA8, STANDARD, PACES, BASELINE, TUNED, CREW_BALANCES
 from game.board import DEFAULT_SEED, Hex, generate_board
 from game.deployment import CREW_PER_TEAM
 
@@ -10,6 +10,7 @@ from game.deployment import CREW_PER_TEAM
 def main():
     parser=argparse.ArgumentParser(description="Rising Waters evacuation strategy game")
     parser.add_argument("--pace",choices=PACES,default=STANDARD.key,help="standard: 5 AP / 4-round tide; alpha8: 4 AP / 3-round tide")
+    parser.add_argument("--crew-balance",choices=CREW_BALANCES,default=TUNED.key,help="tuned: revised crew and treasure balance; beta1: original Beta 1 values")
     parser.add_argument("--seed",type=int,default=DEFAULT_SEED,help="procedural island seed")
     parser.add_argument("--players",type=int,choices=(2,3,4),default=2,help="number of expedition teams")
     parser.add_argument("--auto-deploy",action="store_true",help="start with the crew automatically placed")
@@ -43,7 +44,7 @@ def main():
     view=IslandScene(args.seed,args.players,rising_tide=not args.calm,
                      ocean_events=not (args.calm or args.no_events),
                      structured_turns=not args.classic_turns, discoveries=not args.no_discoveries, creatures=not args.no_creatures,
-                     shared_vessels=not args.legacy_vessels,tactics=not args.no_tactics,specializations=not args.no_specializations,artifacts=not args.no_artifacts,catastrophe=not args.no_catastrophe,pace=PACES[args.pace])
+                     shared_vessels=not args.legacy_vessels,tactics=not args.no_tactics,specializations=not args.no_specializations,artifacts=not args.no_artifacts,catastrophe=not args.no_catastrophe,pace=PACES[args.pace],crew_balance=CREW_BALANCES[args.crew_balance])
     if args.auto_deploy or args.start:
         view.input("f")
     if args.start:
@@ -58,6 +59,7 @@ def main():
         from game.scoring import RESCUE_VALUES
         from game.phases import TurnPhase
         view.pace=ALPHA8  # historical rules for earlier scripted regressions
+        view.crew_balance=BASELINE
         view.catastrophe_enabled=False  # previous-version graphical regressions
         view.artifacts_enabled=False
         view.specializations_enabled=False
@@ -1118,7 +1120,8 @@ def main():
         # rescue during the warning, catastrophic board sync and results.
         from math import ceil
         from game.catastrophe import SurgeStage
-        view.pace=STANDARD  # Beta 1 profile also exercises the complete endgame
+        view.pace=STANDARD  # Standard pacing with the tuned crew profile
+        view.crew_balance=TUNED
         view.catastrophe_enabled=True
         view.rising_tide=True;view.ocean_events=False;view.creatures_enabled=False
         view.rebuild(2026);view.input('f');view.input('enter')
@@ -1181,7 +1184,7 @@ def main():
         while not m.finished:
             teams.append(m.active_team);finish_graphical_turn()
         assert tuple(teams)==m.teams and m.last_surge.round==2
-        assert m.finished and m.score(m.teams[0]).base==3 and m.results.winners==(m.teams[0],)
+        assert m.finished and m.score(m.teams[0]).base==4 and m.results.winners==(m.teams[0],)
         assert view.scorecard.enabled and "GREAT SURGE" in view.scorecard.heading.text
         assert not m.vessels and not m.artifact_sites and not view.artifact_visuals
         assert view.flood_visuals==m.tide.flooded=={t.coord for t in m.board.land}
@@ -1202,7 +1205,11 @@ def main():
         view.input('r');view.input('r')
         assert view.match is None and not view.surge_banner.enabled and not view.flood_visuals
         view.input("f");view.input("enter")
-        assert view.match.pace==STANDARD and view.match.points==5
+        assert view.match.pace==STANDARD and view.match.points==5 and view.match.crew_balance==TUNED
+        view.input("i")
+        assert view.role_panel.values["Scout"].text=="4 rescue pts"
+        assert "+2 flotation" in view.role_panel.targeted["Medic"].text
+        assert "standard artifact prices" in view.role_panel.targeted["Researcher"].text
         print("GRAPHICS SMOKE TEST PASSED")
         app.destroy()
     else:
