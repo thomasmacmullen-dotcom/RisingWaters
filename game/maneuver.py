@@ -118,6 +118,7 @@ class Match:
         # Classic turns intentionally preserve their historical timing.
         self.pace = pace if structured_turns else ALPHA8
         self.crew_balance = crew_balance if structured_turns else BASELINE
+        self.fleet_balance = deployment.fleet_balance
         self._points = self.pace.action_points
         self._turn_budget = self.pace.action_points
         self.structured_turns = structured_turns
@@ -427,7 +428,18 @@ class Match:
         return next((c for c in self.creatures.values() if c.coord == coord), None)
 
     @property
+    def marine_due(self):
+        """A creature acts only on this turn's scheduled ocean phase."""
+        return (not self.finished and self.marine.enabled and
+                self._team_index in self.fleet_balance.marine_slots(len(self.teams), self.round))
+
+    @property
     def next_creature(self):
+        return self.marine.next_creature if self.marine_due else None
+
+    @property
+    def marine_upcoming(self):
+        """The next animal in rotation, including during quiet turns."""
         return None if self.finished else self.marine.next_creature
 
     def _marine_blocked(self):
@@ -995,6 +1007,22 @@ class Match:
         # vessel for repair or equipment, not voluntary steering.
         return (vessel.id,*own) if self.can_command(vessel.id) else (*own,vessel.id)
 
+    def emergency_dispatch(self, actor_id, destination) -> bool:
+        """Empty rescue craft can approach a friendly swimmer for 1 base AP.
+        
+        Only a final adjacent approach is discounted, not general repositioning.
+        The destination must still pass all ordinary movement checks.
+        """
+        if not self.fleet_balance.emergency_dispatch or not self.shared_vessels:
+            return False
+        vessel = self._vessels.get(actor_id)
+        if vessel is None or self.passengers(actor_id) or vessel.coord.distance(destination) != 1:
+            return False
+        friendly = [s.water for s in self._crew.values()
+                    if s.water is not None and s.crew.team == self.active_team]
+        return (not any(vessel.coord.distance(h) == 1 for h in friendly) and
+                any(vessel.coord.distance(h) == 2 and destination.distance(h) == 1 for h in friendly))
+
     def legal_actions(self, actor_id: str, *, affordable_only: bool = True) -> tuple[Maneuver, ...]:
         """Adjacent valid destinations with their exact cost; no side effects."""
         if self.phase is not TurnPhase.MANEUVER:
@@ -1045,11 +1073,11 @@ class Match:
             kind = ActionKind.SAIL if staffed else ActionKind.DISPATCH
             if vessel.hull_strain >= MAX_HULL_STRAIN:
                 return ()
-            cost = (1 if staffed else 2) + int(vessel.hull_strain>0)
             for tile in self.board.neighbors(vessel.coord):
                 dest = tile.coord
                 if (self.tide.is_water(dest) and self.vessel_at(dest) is None
                         and self.crew_at(dest) is None and not self._water_entry_blocked(dest)):
+                    cost = (1 if staffed or self.emergency_dispatch(actor_id, dest) else 2) + int(vessel.hull_strain>0)
                     actions.append(Maneuver(actor_id, dest, kind,
                                             cost+(0 if actor_id in self._storm_kits else
                                                   self.ocean.current.vessel_surcharge(dest))))
@@ -1180,7 +1208,7 @@ class Match:
         self.last_marine = None
         self.last_defense = None
         self.last_expired_artifacts=()
-        if not self.finished and self.marine.enabled:
+        if self.marine_due:
             self.last_marine = self._resolve_marine()
         self._fins.clear()
         self._storm_kits.clear()

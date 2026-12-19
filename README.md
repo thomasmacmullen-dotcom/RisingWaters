@@ -1,6 +1,6 @@
 # Rising Waters
 
-**Version 0.3 Beta 1 Update 1: Character and Treasure Balance**
+**Version 0.3 Beta 1 Update 2: Fleet and Hazard Balance**
 
 [![Engine tests](https://github.com/thomasmacmullen-dotcom/RisingWaters/actions/workflows/tests.yml/badge.svg)](https://github.com/thomasmacmullen-dotcom/RisingWaters/actions/workflows/tests.yml)
 
@@ -28,6 +28,52 @@ The island erodes and submerges during play, while predictable ocean events cont
 ![Immediately submerged coastal hex and stranded crew in the ocean activity phase](docs/coastal_submerged_preview.png)
 
 ![Crew specialization guide](docs/crew_guide_preview.png)
+
+## Beta 1 Update 2: Fleet and hazard balance
+
+The default desktop game uses the tuned fleet profile alongside the previously
+accepted Standard pace and tuned crew values. No change to boat capacity,
+helm ownership, creature movement/damage, flotation, treasure prices, objectives,
+coastal erosion, tide timing or the full Great Surge final round.
+
+| Teams | Crew | Original starting boats / seats | Tuned starting boats / seats | Original marine slots/round | Tuned marine slots/round |
+|---:|---:|---:|---:|---:|---:|
+| 2 | 12 | 3 / 12 | 3 / 12 | 2 | 2 |
+| 3 | 18 | 4 / 16 | 5 / 20 | 3 | 2 |
+| 4 | 24 | 5 / 20 | 6 / 24 | 4 | 2 |
+
+The added neutral boat starts at a deterministic coastal location, without
+moving any of the original vessels or crew. Seats remain limited to four and
+boats are still shared. Additional vessels discovered during play are unchanged.
+
+**Emergency dispatch:** during Maneuver, an empty neutral craft costs **1 base
+AP** instead of 2 for the final move that brings it adjacent to one of the
+active team's swimmers, starting exactly two hexes away. If already adjacent to
+any friendly swimmer, no discount applies. Other repositioning remains 2 base
+AP; hull and storm surcharges, blocked destinations, boarding costs and helm
+rules are unchanged. Discount applies only with shared-vessel rules enabled.
+
+**Marine cadence:** at most two creature activations are scheduled per round,
+regardless of team count. In round 1, teams 1 and 2 are scheduled with three
+teams, or teams 1 and 3 with four teams. The schedule shifts one team slot per
+round; across a full rotation all teams have equal scheduled slots. Quiet
+turns still include all four phases and ordinary erosion, weather and tide.
+The next creature does not change until an activation occurs. Resolved teams
+are skipped and their unused scheduled slots are not reassigned. The HUD
+shows whether a creature will activate this turn or an upcoming creature on
+a quiet turn. M range highlights only on scheduled turns.
+
+```powershell
+python main.py --seed 2026 --players 4 --start
+python main.py --seed 2026 --players 4 --start --fleet-balance beta1
+python tools/playtest.py --pace standard --crew-balance tuned --fleet-balance beta1 tuned --strategy mixed --seeds 7 12 42 99 314 2026 --json fleet-balance.json
+```
+
+Fleet, crew and pacing profiles are independent; resets retain the selection.
+Classic-turn desktop practice retains the original fleet and disables creatures.
+See the [fleet and hazard balance report](docs/beta1_update2_balance.md) and
+[acceptance checklist](docs/acceptance.md#beta-1-update-2-fleet-and-hazard-balance).
+These tuned values remain provisional pending human playtesting.
 
 ## Beta 1 Update 1: Character and treasure balance
 
@@ -78,8 +124,8 @@ available for direct comparisons using the same island seed and roster.
 | Full final round | Yes | Yes |
 
 The HUD identifies the profile and uses its actual AP budget and tide countdown.
-Player-selected erosion, round-end flotation and drift, creature activation,
-equipment and boat capacity are unchanged by pacing. Crew and artifact scoring
+Player-selected erosion, round-end flotation and drift, equipment and boat
+capacity are unchanged by pacing. Marine cadence is controlled by the fleet profile. Crew and artifact scoring
 are controlled independently by the crew balance profile. Resetting retains the selected pace. Classic turns
 intentionally retain Alpha 8 AP and tide timing.
 
@@ -186,12 +232,12 @@ python main.py --players 2 --start
 
 Press Enter to advance through each phase, not to skip the entire turn. In Coastal Collapse,
 click a highlighted eligible hex and press Enter to apply stress. During Ocean Activity,
-press Enter to activate the forecast creature, resolve the turn and advance. With two players, eight completed turns
+press Enter to activate the forecast creature if scheduled, resolve the turn and advance. With two players, eight completed turns
 (four rounds in Standard; six turns with Alpha 8 pacing) cause the first automatic water-level rise, but player-selected
 coastal collapse can flood land earlier. To manually choose deployment, run
 `python main.py`, place crew with Space, fill remaining slots with F and press Enter.
 
-Optional flags: `--pace standard|alpha8`, `--seed 42`, `--players 2|3|4`, `--auto-deploy` (fill setup but wait to start),
+Optional flags: `--pace standard|alpha8`, `--crew-balance tuned|beta1`, `--fleet-balance tuned|beta1`, `--seed 42`, `--players 2|3|4`, `--auto-deploy` (fill setup but wait to start),
 `--start` (fill and start), `--no-events` (keep both forms of erosion, disable ocean
 weather events, but still permit creatures), `--no-creatures` (disable mobile threats), `--no-discoveries` (keep phase structure and flooding without discoveries), `--no-tactics` (restore the Alpha 4 discovery distribution), `--no-specializations` (restore Alpha 5 crew abilities and movement), `--no-catastrophe` (retains gradual flooding without a terminal surge), `--no-artifacts` (disable artifact recovery and scoring), `--legacy-vessels` (Alpha 3 open-helm rules, no direct transfers or voluntary abandonment), `--calm` (disable all flooding, weather and marine threats), and
 `--classic-turns` (the v0.2 Alpha 4 turn flow, with automatic tide only and one Enter
@@ -207,7 +253,7 @@ and contextual controls are displayed on the board.
 | 1. Preparation | Inspect crew, equipment and forecast. Play one held Preparation note or configure defensive notes. No moves or equipment use yet. | Enter begins Maneuver |
 | 2. Maneuver | Spend up to five action points (six with Rally Orders; four/five in Alpha 8 pacing) on movement, boarding, rescue, gear, supply and artifact recovery, treasure deposits, vessel repair, transfers, deliberate water entry and crew specialties. Unused AP are forfeited when leaving. | Enter begins Coastal Collapse |
 | 3. Coastal Collapse | Select one eligible coastal hex and confirm a point of structural damage. | Click highlighted hex, then Enter; if none exist, Enter skips |
-| 4. Ocean Activity | Review the next creature, weather forecast and collapse outcome. | Enter activates one creature and advances to next team; normal tide and drift resolve only at round wrap |
+| 4. Ocean Activity | Review the next creature, weather forecast and collapse outcome. | Enter activates a creature if scheduled and advances to next team; normal tide and drift resolve only at round wrap |
 
 A player cannot move crew or activate gear outside Maneuver. A coastal choice is
 required when eligible targets exist. Selecting an ineligible hex, merely
@@ -342,10 +388,11 @@ The range is an indication of possible travel, not an attack prediction.
 | Great Leviathan (purple) | 1 hex | Pursues staffed boats first, then empty boats; applies one hull strain when adjacent. If no reachable boat is sensed, its wake may push an adjacent swimmer instead. |
 | Giant Manta (cyan) | 3 hexes | Pursues swimmers or staffed vessels and pushes one adjacent target a single clear hex away. It does not cause direct damage. |
 
-- **One automatic activation** happens as each active team's Ocean Activity
-  phase resolves, before next-team selection and before round-end tide/drift
-  if the round wraps. No activation occurs during movement, mere inspection,
-  or scorecard/forecast views. The player does not directly control creatures.
+- **One automatic activation** happens on each scheduled Ocean Activity
+  phase, before next-team selection and before round-end tide/drift if the
+  round wraps. Tuned schedules two rotating team slots per round; the optional
+  Beta 1 fleet profile schedules every active team. No activation occurs
+  during movement, inspection or forecast views. Creatures are not player-controlled.
 - A creature pursues appropriate targets it senses within five hexes using
   paths of up to five water steps to a neighboring attack position; deterministic
   shortest paths and stable target/coordinate ordering resolve ties.
@@ -386,7 +433,7 @@ Any team with a passenger aboard can repair a shared vessel, even if another exp
 
 The combination of empty dispatch, hull strain and storm surcharge can cost
 4 AP; red-pink movement rims indicate a four-point move. The hull inspector
-shows repair availability. One creature per turn, movement speeds, five-hex sense
+shows repair availability. Creature movement speeds, five-hex sense
 range, 1 AP repair, and maximum hull strain 2 are provisional alpha balance
 decisions. Use `--no-creatures --legacy-vessels` for Alpha 2 behavior; calm and classic modes
 also disable creatures.
@@ -641,7 +688,7 @@ Live conditions return automatically at the start of a new round.
 |---|---|---|
 | Calm seas | None | No additional ocean effects |
 | Strong current | Cyan arrows | Vessels and swimmers drift one hex in the indicated direction when the round ends |
-| Storm front | Lavender lightning | Sailing into affected water costs 2 AP; dispatching an empty vessel costs 3 AP |
+| Storm front | Lavender lightning | Sailing into affected water adds 1 AP; dispatching an empty vessel normally costs 3 AP (2 on an emergency approach), before hull strain |
 | Floating debris | Orange crosses | Boats and swimmers cannot voluntarily enter affected hexes |
 | Whirlpool | Aqua spiral and inward arrows | Vessels and swimmers are pulled one hex toward the center when the round ends |
 
@@ -657,7 +704,7 @@ additional hexes may be affected if land floods before the forecast activates.
 Storm charges apply only on entry, not boarding, swimming, or departing into clear
 water. Existing occupants of debris hexes may leave or board vessels normally.
 
-After the last active team resolves its marine activation in Ocean Activity, the tide and flotation losses resolve,
+After the last active team completes Ocean Activity, the tide and flotation losses resolve,
 then forced weather drift, then the next weather event activates. Drift is free and carries all
 boat passengers. A move into land, a station, an occupied hex (including a creature), or off the board is
 blocked. When multiple actors target the same hex, they all stay put. Whirlpool
@@ -782,7 +829,7 @@ to the earlier vessel rules.
 | Abandon vessel | 1 | Own passenger to adjacent clear water, B then click |
 | Enter water | 2 | Own coastal crew to adjacent clear water, B then click |
 | Sail | 1–3 | Authorized helm, adjacent vacant water; +1 in storm without Storm Kit and +1 for hull strain 1 |
-| Dispatch | 2–4 | Empty vessel, adjacent vacant water; storm and hull surcharges |
+| Dispatch | 1–4 | Empty vessel, adjacent vacant water; normally 2 base AP, 1 on a tuned emergency swimmer approach; storm and hull surcharges |
 | Swim | 1–2 | Stranded crew, adjacent vacant water; 1 with active Swim Fins |
 | Clamber | 2 | Stranded crew, adjacent empty dry land |
 | Evacuate | 1 | Own passenger or swimmer adjacent to a rescue station |
@@ -893,6 +940,7 @@ RisingWaters/
 ├── docs/
 │   ├── beta1_balance.md
 │   ├── beta1_update1_balance.md
+│   ├── beta1_update2_balance.md
 │   ├── acceptance.md
 │   └── rendered milestone previews
 └── requirements.txt

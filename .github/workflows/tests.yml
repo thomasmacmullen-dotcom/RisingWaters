@@ -38,3 +38,5 @@ jobs:
         run: python tools/playtest.py --seeds 42 --players 2 --json playtest.json
       - name: Run scripted crew balance comparison
         run: python tools/playtest.py --seeds 42 --players 2 --pace standard --crew-balance beta1 tuned --strategy mixed --json crew-balance.json
+      - name: Run scripted fleet balance comparison
+        run: python tools/playtest.py --seeds 42 --players 4 --pace standard --crew-balance tuned --fleet-balance beta1 tuned --strategy mixed --json fleet-balance.json

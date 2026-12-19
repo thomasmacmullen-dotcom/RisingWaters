@@ -9,7 +9,7 @@ from graphics.geometry import prism, cone, selection_ring
 from game.deployment import Deployment, DeploymentError, CREW_PER_TEAM
 from graphics.pieces import crew_piece, vessel_piece, cube
 from game.maneuver import Match, ManeuverError, ActionKind, VESSEL_CAPACITY
-from game.balance import ALPHA8, STANDARD, BASELINE, TUNED
+from game.balance import ALPHA8, STANDARD, BASELINE, TUNED, FLEET_BASELINE, FLEET_TUNED
 from game.catastrophe import SurgeStage
 from game.ocean import EventKind
 from game.equipment import EquipmentKind, EQUIPMENT_KEYS, EQUIPMENT_HINTS
@@ -40,7 +40,7 @@ HEIGHT = {Terrain.SEA: 0, Terrain.LOWLAND: .32, Terrain.GRASSLAND: .72,
           Terrain.HIGHLAND: 1.16, Terrain.PEAK: 1.72, Terrain.STATION: .12}
 
 class IslandScene(Entity):
-    def __init__(self, seed, players=2, rising_tide=True, ocean_events=True, structured_turns=True, discoveries=True, creatures=True, shared_vessels=True, tactics=True, specializations=True, artifacts=True, catastrophe=True, pace=STANDARD, crew_balance=TUNED, **kwargs):
+    def __init__(self, seed, players=2, rising_tide=True, ocean_events=True, structured_turns=True, discoveries=True, creatures=True, shared_vessels=True, tactics=True, specializations=True, artifacts=True, catastrophe=True, pace=STANDARD, crew_balance=TUNED, fleet_balance=FLEET_TUNED, **kwargs):
         super().__init__(**kwargs)
         self.players = players
         self.rising_tide = rising_tide
@@ -55,6 +55,7 @@ class IslandScene(Entity):
         self.catastrophe_enabled=catastrophe
         self.pace=pace
         self.crew_balance=crew_balance
+        self.fleet_balance=fleet_balance
         self.board_root = None
         self.visuals = {}
         self.selected = None
@@ -270,7 +271,7 @@ class IslandScene(Entity):
             destroy(self.board_root)
         self.version_text.text=f"v{VERSION} | {(self.pace if self.structured_turns else ALPHA8).label}"
         self.board = generate_board(seed)
-        self.deployment = Deployment(self.board, self.players)
+        self.deployment = Deployment(self.board, self.players, fleet_balance=self.fleet_balance if self.structured_turns else FLEET_BASELINE)
         self.artifact_visuals={}
         self._artifact_visual_state={}
         self.match = None
@@ -545,7 +546,10 @@ class IslandScene(Entity):
                     if passengers:
                         lines.extend(f"  {p.crew.team.name} {p.crew.display_role}: {self.match.crew_balance.rescue_values[p.crew.role]} pts" for p in passengers)
                     else:
-                        lines.append("Empty: dispatch costs 2+ AP")
+                        lines.append("Empty: dispatch 2+ AP")
+                        if match.fleet_balance.emergency_dispatch:
+                            lines.append("Rescue approach: 1 AP base")
+                            lines.append("Own swimmer 2 hexes away")
                     if coord in match.pickups:
                         lines.append("Supplies: G (1 AP)")
                 else:
@@ -567,7 +571,7 @@ class IslandScene(Entity):
             creature=self.match.creature_at(coord)
             if creature:
                 lines.extend([creature.kind.value,
-                              f"Speed: {creature.speed} hex | "+("NEXT" if self.match.next_creature==creature else "Waiting"),
+                              f"Speed: {creature.speed} hex | "+("NEXT" if self.match.next_creature==creature else "Upcoming" if self.match.marine_upcoming==creature else "Waiting"),
                               CREATURE_HINTS[creature.kind],
                               "Blocks water entry"])
         if self.match is not None and self.match.ocean.enabled and self.match.tide.is_water(coord):
@@ -676,6 +680,9 @@ class IslandScene(Entity):
         if creature:
             lines.append(f"Marine: {creature.kind.value}")
             lines.append("M: hide range | V: weather" if self.marine_range_view else "M: show range | V: weather")
+        elif match.marine_upcoming:
+            lines.append("Marine: quiet this turn")
+            lines.append(f"Upcoming: {match.marine_upcoming.kind.value}")
         elif ocean.enabled:
             lines.append("V: back to live conditions" if self.forecast_view else "V: preview next event")
         self.ocean_text.text="\n".join(lines)
@@ -897,7 +904,8 @@ class IslandScene(Entity):
             if phase is TurnPhase.MANEUVER:
                 line2="5-9: gear | G: recover | H: repair | M: marine range | V: weather | C: clear"
             elif phase is TurnPhase.OCEAN_ACTIVITY:
-                line2="Next creature activates once; tide and weather resolve at round end. M: range"
+                line2=("Next creature activates once; tide and weather resolve at round end. M: range"
+                       if match.marine_due else "Quiet marine turn; tide and weather still resolve at round end.")
             elif phase is TurnPhase.PREPARATION:
                 line2="Review forecast and next creature | M: marine range | R/N/2/3/4 twice: reset"
         if match.shared_vessels and phase is TurnPhase.MANEUVER:
@@ -1085,7 +1093,7 @@ class IslandScene(Entity):
                         else f"Stress: {st.before} to {st.after} integrity")
             next_creature=match.next_creature
             self.actor_text.text=(detail+"\nNext: "+next_creature.kind.value if next_creature
-                                  else detail+"\nEnter: resolve / advance.")
+                                  else detail+("\nQuiet marine turn." if match.marine_upcoming else "\nEnter: resolve / advance."))
         elif self.actor_id is not None:
             if self.actor_id in match.crew:
                 crew=match.crew[self.actor_id].crew
@@ -1406,6 +1414,9 @@ class IslandScene(Entity):
         elif key=='m':
             if not match.marine.enabled:
                 self._refresh_match("Marine hazards are disabled.")
+            elif not match.marine_due:
+                self.marine_range_view=False
+                self._refresh_match("No creature activates this turn.")
             else:
                 self.marine_range_view=not self.marine_range_view
                 self._refresh_match("Pink inner rims show next creature's water range."
