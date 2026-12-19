@@ -7,7 +7,7 @@ same deployment, hazards, deterministic coastal policy and tie resolution.
 """
 from collections import Counter, deque
 from dataclasses import dataclass
-from game.balance import ALPHA8, Pace, BASELINE, CrewBalance
+from game.balance import ALPHA8, Pace, BASELINE, CrewBalance, FLEET_BASELINE, FleetBalance
 from game.board import generate_board
 from game.deployment import Deployment
 from game.equipment import EquipmentKind
@@ -35,6 +35,10 @@ class PlaytestResult:
     team_scores: tuple[dict, ...]
     crew_balance: str
     roles: dict[str, dict[str, int]]
+    fleet_balance: str
+    starting_vessels: int
+    marine_activations: int
+    marine_effects: dict[str, int]
 
 
 def _distances(goals, passable):
@@ -122,7 +126,7 @@ def choose_move(match, treasure=False):
             current = field.get(v.coord, 1000)
             for a in actions[vid]:
                 if a.kind is ActionKind.DISPATCH and field.get(a.destination, 1000) < current:
-                    offer(32 - .1 * current, vid, a.destination)
+                    offer(78 if match.emergency_dispatch(vid, a.destination) else 32 - .1 * current, vid, a.destination)
 
     # Walk to boarding positions; swim toward a boat, shore, or nearby station.
     boarding_land = {h for b in eligible_boats for h in b.neighbors() if h in open_land or h in land_occupied}
@@ -161,13 +165,13 @@ def choose_move(match, treasure=False):
 
 
 def simulate(seed, players, pace: Pace = ALPHA8, *, strategy="treasure", hazards=True,
-             max_rounds=40, crew_balance: CrewBalance = BASELINE):
+             max_rounds=40, crew_balance: CrewBalance = BASELINE, fleet_balance: FleetBalance = FLEET_BASELINE):
     """Run a complete match with no GUI. Capped runs are reported, never fabricated."""
     if strategy not in ("rescue", "treasure", "mixed"):
         raise ValueError("Choose rescue, treasure or mixed.")
     if type(max_rounds) is not int or max_rounds < 1:
         raise ValueError("Maximum rounds must be positive.")
-    deployment = Deployment(generate_board(seed), players)
+    deployment = Deployment(generate_board(seed), players, fleet_balance=fleet_balance)
     deployment.auto_fill()
     deployment.lock()
     m = Match(deployment, pace=pace, ocean_events=hazards, creatures=hazards, crew_balance=crew_balance)
@@ -176,6 +180,7 @@ def simulate(seed, players, pace: Pace = ALPHA8, *, strategy="treasure", hazards
     turns = 0
     last_round = 0
     counts = Counter()
+    marine_effects = Counter()
     while not m.finished and m.round <= max_rounds:
         turns += 1
         last_round = m.round
@@ -186,7 +191,11 @@ def simulate(seed, players, pace: Pace = ALPHA8, *, strategy="treasure", hazards
                 break
             kind, actor, h = action
             if kind == "move":
-                counts[m.perform(actor, h).kind.value] += 1
+                emergency = m.emergency_dispatch(actor, h)
+                result = m.perform(actor, h)
+                counts[result.kind.value] += 1
+                if result.kind is ActionKind.DISPATCH and emergency:
+                    counts["Emergency dispatch"] += 1
             elif kind == "artifact":
                 m.recover_artifact(actor, h)
                 counts["Recover artifact"] += 1
@@ -212,6 +221,8 @@ def simulate(seed, players, pace: Pace = ALPHA8, *, strategy="treasure", hazards
             m.advance_phase()
         if not m.finished:
             m.advance_phase()
+            if m.last_marine:
+                marine_effects[m.last_marine.effect] += 1
     scores = [m.score(team) for team in m.teams]
     roles = {}
     for state in m.crew.values():
@@ -231,4 +242,5 @@ def simulate(seed, players, pace: Pace = ALPHA8, *, strategy="treasure", hazards
                           dict(sorted(counts.items())), tuple(
                               {"team": s.team.name, "strategy": policies[s.team], "rescued": s.rescued, "lost": s.lost,
                                "artifact_points": s.artifact_points, "total": s.total}
-                              for s in scores), m.crew_balance.key, roles)
+                              for s in scores), m.crew_balance.key, roles, m.fleet_balance.key,
+                          len(deployment.vessels), m.marine.activations, dict(sorted(marine_effects.items())))

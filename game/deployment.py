@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 from random import Random
 from game.board import Board, Hex, Terrain
+from game.balance import FLEET_BASELINE, FleetBalance
 
 # Keep the original four slots stable for saved scenarios and regression fixtures.
 # Additional Scouts use slots 5 and 6; every team has the same six-person roster.
@@ -60,7 +61,7 @@ class DeploymentError(ValueError):
     """A requested setup operation is not valid."""
 
 
-def create_vessels(board: Board, player_count: int) -> tuple[Vessel, ...]:
+def create_vessels(board: Board, player_count: int, fleet_balance: FleetBalance = FLEET_BASELINE) -> tuple[Vessel, ...]:
     """Choose neutral boats in spread-out coastal water, reproducibly from seed."""
     if type(player_count) is not int or not 2 <= player_count <= 4:
         raise ValueError("Choose 2, 3, or 4 teams.")
@@ -68,7 +69,7 @@ def create_vessels(board: Board, player_count: int) -> tuple[Vessel, ...]:
                         if tile.terrain is Terrain.SEA
                         and any(neighbor.is_land for neighbor in board.neighbors(h)))
     count = player_count + 1
-    if len(candidates) < count:
+    if len(candidates) < fleet_balance.starting_boats(player_count):
         raise ValueError("Not enough coastal water for neutral rescue vessels.")
     rng = Random(f"{board.seed}:vessels:{player_count}")
     chosen = [rng.choice(candidates)]
@@ -77,15 +78,25 @@ def create_vessels(board: Board, player_count: int) -> tuple[Vessel, ...]:
         spacing = {h: min(h.distance(old) for old in chosen) for h in remaining}
         best = max(spacing.values())
         chosen.append(rng.choice([h for h in remaining if spacing[h] == best]))
-    return tuple(Vessel(f"V{i+1}", loc,
+    vessels = tuple(Vessel(f"V{i+1}", loc,
                         rng.choice(sorted(t.coord for t in board.neighbors(loc) if t.is_land)))
                  for i, loc in enumerate(chosen))
+    # Add the reserve boat without moving or changing the facing of any original boat.
+    if fleet_balance.starting_boats(player_count) > count:
+        extra_rng = Random(f"{board.seed}:reserve-vessel:{player_count}")
+        spacing = {h: min(h.distance(old) for old in chosen)
+                   for h in candidates if h not in chosen}
+        best = max(spacing.values())
+        loc = extra_rng.choice(sorted(h for h, distance in spacing.items() if distance == best))
+        facing = extra_rng.choice(sorted(t.coord for t in board.neighbors(loc) if t.is_land))
+        vessels += (Vessel(f"V{count+1}", loc, facing),)
+    return vessels
 
 
 class Deployment:
     """Round-robin placement. No movement, boarding, hazards or turn rules yet."""
 
-    def __init__(self, board: Board, player_count: int = 2):
+    def __init__(self, board: Board, player_count: int = 2, *, fleet_balance: FleetBalance = FLEET_BASELINE):
         if type(player_count) is not int or not 2 <= player_count <= 4:
             raise ValueError("Choose 2, 3, or 4 teams.")
         self.board = board
@@ -93,7 +104,8 @@ class Deployment:
         self.crew = tuple(Crew(f"T{team.id}-{role_index+1}", team, role)
                           for role_index, role in enumerate(CREW_ROLES)
                           for team in self.teams)
-        self.vessels = create_vessels(board, player_count)
+        self.fleet_balance = fleet_balance
+        self.vessels = create_vessels(board, player_count, fleet_balance)
         self._placements: list[Placement] = []
         self._occupied: dict[Hex, Placement] = {}
         self._locked = False

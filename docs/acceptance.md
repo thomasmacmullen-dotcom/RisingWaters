@@ -2,7 +2,8 @@
 
 For historical checks below that specify legacy crew/treasure values, launch with
 `--crew-balance beta1`. The default tuned values are tested in the Update 1
-section at the end.
+section below. Historical checks requiring the original fleet size, dispatch cost
+or an activation on every turn should also use `--fleet-balance beta1`.
 
 Open the ZIP with your working Python 3.12+ environment; run `python main.py --players 2 --start`.
 The default seed is 2026. Use a separate test run for long loss/terminal testing. Use --no-catastrophe for earlier scenarios that require sailing after complete ordinary island flooding. Run the existing tide regression checklist with `--no-events` when exact calm-water positions are needed; then test the new ocean conditions without this flag.
@@ -499,4 +500,28 @@ with 2, 3 and 4 teams. For comparison repeat with `--crew-balance beta1`.
 - PASS: 236 engine tests (231 regression plus five crew balance tests).
 - PASS: two-, three- and four-team offscreen graphical smoke tests (including tuned endgame, reset, and role guide).
 - PASS: 72 completed matched scripted games; see [balance report](beta1_update1_balance.md).
-- PENDING: human desktop acceptance and competing repeat-deposit strategies.
+- ACCEPTED: Update 1 published for continued beta development; competing repeat-deposit strategies need broader playtesting.
+
+## Beta 1 Update 2: Fleet and hazard balance
+
+Launch default Standard/tuned with each player count. Compare with
+`--fleet-balance beta1` for the original fleet and activation schedule.
+
+| ID | Procedure | Expected tuned result |
+|---|---|---|
+| U201 | Start 2, 3 and 4 teams with identical seed; inspect deployment | 3, 5 and 6 boats, respectively; original boat positions and crew placement unchanged |
+| U202 | Board shared boat to its limit, transfer passengers, change helm majority | Four seats; identical helm/transfer/ownership rules |
+| U203 | Move an empty craft from exactly two hexes from a friendly swimmer to adjacent open water | 1 base AP (green ring in calm clear water); swimmer boards separately for 1 AP |
+| U204 | Dispatch elsewhere, toward only rival swimmers, or when already adjacent to a friendly swimmer | Normal 2 base AP; no discount |
+| U205 | Repeat U203 with hull strain/storm; try blocked/disabled craft | +1 AP each for applicable strain/storm; illegal movement remains illegal |
+| U206 | Complete a four-team round | Marine activates after teams 1 and 3; teams 2 and 4 have quiet Ocean Activity. Next round the schedule shifts to teams 2 and 4 |
+| U207 | Complete three-team rounds | Exactly two scheduled slots per round, shifting one team slot each round; range shown only on scheduled turns |
+| U208 | Evacuate all crew for a scheduled team early | Its skipped slot is not reassigned; no extra creature activation |
+| U209 | Play through weather, tide and Great Surge | Same four-phase turns, 5 AP (6 with Rally), 4-round rise and full final round |
+| U210 | Reset and change player count or launch alternate profile | Retain selected profile; beta1 restores 3/4/5 boats, every active team activates one creature, general dispatch 2 AP |
+| U211 | Play matched human games with 2, 3, 4 teams, comparing fleet profiles | Evaluate access to boats, emergency rescues, meaningful competition for helm, and tension without excessive creature pressure |
+
+- PASS: 245 engine tests (236 regressions plus nine fleet balance tests).
+- PASS: two-, three- and four-team offscreen graphical smoke tests, including actual emergency dispatch, tuned fleet setup and quiet/scheduled marine turns.
+- PASS: 72 completed scripted matches with no unresolved crew; see [fleet balance report](beta1_update2_balance.md).
+- PENDING: human desktop acceptance and competitive strategy evaluation.

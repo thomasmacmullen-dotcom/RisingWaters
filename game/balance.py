@@ -47,3 +47,32 @@ class CrewBalance:
 BASELINE = CrewBalance("beta1", "Beta 1", (3, 4, 5, 6), 4, 1, 1)
 TUNED = CrewBalance("tuned", "Tuned crew", (4, 4, 5, 5), 5, 0, 2)
 CREW_BALANCES = MappingProxyType({b.key: b for b in (BASELINE, TUNED)})
+
+
+@dataclass(frozen=True)
+class FleetBalance:
+    """Independent fleet availability, emergency dispatch and marine cadence."""
+    key: str
+    label: str
+    extra_large_boat: bool
+    emergency_dispatch: bool
+    fixed_marine_slots: bool
+
+    def starting_boats(self, players: int) -> int:
+        if players not in (2, 3, 4):
+            raise ValueError("Choose 2, 3, or 4 teams.")
+        return players + 1 + int(self.extra_large_boat and players >= 3)
+
+    def marine_slots(self, players: int, round_number: int) -> tuple[int, ...]:
+        """Zero-based team slots; skipped teams never transfer their activation."""
+        if players not in (2, 3, 4) or round_number < 1:
+            raise ValueError("Choose 2–4 teams and a positive round number.")
+        if not self.fixed_marine_slots:
+            return tuple(range(players))
+        offset = (round_number - 1) % players
+        return tuple(sorted({offset, (offset + players // 2) % players}))
+
+
+FLEET_BASELINE = FleetBalance("beta1", "Original fleet", False, False, False)
+FLEET_TUNED = FleetBalance("tuned", "Rescue fleet", True, True, True)
+FLEET_BALANCES = MappingProxyType({p.key: p for p in (FLEET_BASELINE, FLEET_TUNED)})
