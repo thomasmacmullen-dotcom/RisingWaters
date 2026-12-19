@@ -65,7 +65,8 @@ class Scorecard(Entity):
     def show(self, match):
         final=match.results
         self.rules_title.text=f"RESCUE MAX {MAX_SCORE} PTS"+(" + ARTIFACTS" if match.artifacts_enabled else "")
-        self.heading.text="EXPEDITION RESULTS" if final else "EXPEDITION SCORECARD"
+        self.heading.text=("THE GREAT SURGE | EXPEDITION RESULTS" if match.last_surge else
+                           "EXPEDITION RESULTS" if final else "EXPEDITION SCORECARD")
         self.outcome.color=INK
         scores=match.standings if final is None else final.standings
         if final:

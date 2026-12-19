@@ -17,6 +17,7 @@ from game.marine import Marine, MarineOutcome, CreatureKind, MAX_HULL_STRAIN, RE
 from game.tactics import (TacticKind, PREPARATION_TACTICS, DEFENSIVE_TACTICS, HAND_LIMIT, DefenseOutcome)
 from game.specializations import TARGET_ABILITIES, ABILITY_COST
 from game.artifacts import ArtifactLedger, ARTIFACT_COST, DEPOSIT_COST, DEFAULT_CAPACITY, RESEARCHER_CAPACITY, RESEARCHER_BONUS
+from game.catastrophe import GreatSurge, SurgeOutcome
 from game.scoring import TeamScore, Standing, MatchResults, score_team, rank_scores, final_results
 
 TURN_POINTS = 4
@@ -103,7 +104,7 @@ class Match:
 
     def __init__(self, deployment: Deployment, *, rising_tide: bool = True, ocean_events: bool = True,
                  structured_turns: bool = True, discoveries: bool = True, creatures: bool = True,
-                 shared_vessels: bool = True, tactics: bool = True, specializations: bool = True, artifacts: bool = True):
+                 shared_vessels: bool = True, tactics: bool = True, specializations: bool = True, artifacts: bool = True, catastrophe: bool = True):
         if not deployment.locked or not deployment.complete:
             raise ManeuverError("Complete and lock deployment before starting.")
         self.board = deployment.board
@@ -127,6 +128,8 @@ class Match:
         self.last_collapse: CoastalOutcome | None = None
         self._coastal_grace: set[str] = set()
         self.tide = Tide(self.board, enabled=rising_tide)
+        self.surge = GreatSurge(self.board.seed,len(self.board.land),
+                               catastrophe and structured_turns and rising_tide)
         self.last_tide: TideOutcome | None = None
         self.ocean=Ocean(self.board,enabled=ocean_events)
         self.last_ocean: OceanOutcome | None = None
@@ -278,6 +281,18 @@ class Match:
         return TurnPhase.COMPLETE if self.finished else self._phase
 
     @property
+    def surge_stage(self):
+        return self.surge.stage(self.tide.flooded,self.round)
+
+    @property
+    def flooded_percent(self):
+        return self.surge.percent(self.tide.flooded)
+
+    @property
+    def last_surge(self):
+        return self.surge.outcome
+
+    @property
     def collapse_targets(self) -> tuple[Hex, ...]:
         """Only the active collapse phase authorizes a player erosion choice."""
         if not self.structured_turns or self.phase is not TurnPhase.COASTAL_COLLAPSE:
@@ -325,6 +340,7 @@ class Match:
                 stranded.append(cid)
         self.last_discoveries=self._reveal_discoveries((coord,)) if stress.submerged else ()
         self.last_collapse=CoastalOutcome(self.active_team,stress,tuple(stranded))
+        self.surge.observe(self.tide.flooded,self.round)
         self._phase=TurnPhase.OCEAN_ACTIVITY
         return self.last_collapse
 
@@ -1114,9 +1130,36 @@ class Match:
         self._discover_artifacts()
         return result
 
+    def _resolve_surge(self):
+        """Terminal loss of unresolved crew and all remaining island/fleet assets."""
+        lost=[]
+        for cid,state in self._crew.items():
+            if not state.resolved:
+                self._crew[cid]=CrewState(state.crew,lost_at=self.location(cid))
+                lost.append(cid)
+        vessels=tuple(self._vessels)
+        self._vessels.clear()
+        report=self.tide.surge()
+        self.last_tide=TideOutcome(report,(),tuple(lost))
+        self.last_expired_artifacts=self._artifacts.sink_remaining()
+        self._pickups.clear()
+        self._wreckage.clear()
+        self._coastal_grace.clear()
+        self._jackets.clear()
+        self._anchors.clear()
+        self.marine.clear_after_surge()
+        self.surge.outcome=SurgeOutcome(self.round,tuple(lost),vessels,report.submerged)
+        self.ocean.advance()
+        self._round+=1
+        self._phase=TurnPhase.COMPLETE
+        self._points=0
+
     def end_turn(self) -> Team | None:
         """Advance to an unresolved team; run the tide exactly at round wrap."""
-        if self.structured_turns and not self.finished and self.phase is not TurnPhase.OCEAN_ACTIVITY:
+        if self.finished:
+            self._points=0
+            return None
+        if self.structured_turns and self.phase is not TurnPhase.OCEAN_ACTIVITY:
             raise ManeuverError("Complete the current turn phase first.")
         self.last_tide = None
         self.last_ocean = None
@@ -1141,7 +1184,11 @@ class Match:
         for _ in self.teams:
             self._team_index = (self._team_index + 1) % len(self.teams)
             if self._team_index == 0:
+                if self.surge.due(self.round):
+                    self._resolve_surge()
+                    return None
                 self.last_tide = self._resolve_tide()
+                self.surge.observe(self.tide.flooded,self.round)
                 if not self.finished and self.ocean.enabled:
                     self.last_ocean = self._resolve_ocean()
                 self._anchors.clear()

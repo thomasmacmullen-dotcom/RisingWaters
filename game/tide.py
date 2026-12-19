@@ -126,3 +126,18 @@ class Tide:
         self._flooded.update(submerged)
         return FloodReport(self._rounds, self._level, self._level > previous,
                            tuple(c for c, _ in affected), tuple(submerged))
+
+
+    def surge(self) -> FloodReport:
+        """A terminal flood, rather than another ordinary erosion step."""
+        if not self.enabled:
+            raise ValueError("Flooding is disabled.")
+        self._rounds += 1
+        previous = self._level
+        self._level = max(self._level, max(t.elevation for t in self.board.land))
+        submerged = tuple(sorted(set(self._integrity) - self._flooded))
+        for coord in submerged:
+            self._integrity[coord] = 0
+        self._flooded.update(submerged)
+        return FloodReport(self._rounds, self._level, self._level > previous,
+                           submerged, submerged)

@@ -295,7 +295,7 @@ class MarineTests(unittest.TestCase):
                 self.assertEqual(len(occupied),len(set(occupied)))
                 self.assertTrue(all(m.tide.is_water(h) for h in occupied))
                 self.assertTrue(all(0<=v.hull_strain<=2 for v in m.vessels.values()))
-                self.assertEqual(set(m.discovery_history),m.tide.flooded)
+                self.assertEqual(set(m.discovery_history),m.tide.flooded-set(m.last_surge.submerged if m.last_surge else ()))
 
 
 if __name__ == "__main__":

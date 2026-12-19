@@ -121,3 +121,12 @@ class ArtifactLedger:
         self._revealed.discard(coord)
         self._cargo[actor_id]=self._cargo.get(actor_id,())+(artifact,)
         return artifact
+
+
+    def sink_remaining(self):
+        """Terminal surge destroys every unclaimed site, never banked cargo."""
+        items=tuple(s.artifact for s in self._sites.values())
+        self._expired.update({h:s.artifact for h,s in self._sites.items()})
+        self._sites.clear()
+        self._revealed.clear()
+        return items

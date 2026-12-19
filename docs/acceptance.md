@@ -1,7 +1,7 @@
-# Rising Waters v0.3 Alpha 7 Update 3 acceptance checklist
+# Rising Waters v0.3 Alpha 8 acceptance checklist
 
 Open the ZIP with your working Python 3.12+ environment; run `python main.py --players 2 --start`.
-The default seed is 2026. Use a separate test run for long loss/terminal testing. Run the existing tide regression checklist with `--no-events` when exact calm-water positions are needed; then test the new ocean conditions without this flag.
+The default seed is 2026. Use a separate test run for long loss/terminal testing. Use --no-catastrophe for earlier scenarios that require sailing after complete ordinary island flooding. Run the existing tide regression checklist with `--no-events` when exact calm-water positions are needed; then test the new ocean conditions without this flag.
 
 The earlier acceptance sections are retained as regression cases: add `--no-artifacts` to isolate prior builds, and `--no-specializations` for the original uniform crew movement, flotation, repair and recovery costs where appropriate. Test the default expanded roster with the final section. Prior four-person scoring and roster checks are updated below.
 
@@ -425,3 +425,28 @@ for a baseline comparison; Windows desktop interaction and balance are pending.
 - PASS: 215 engine tests (8 new treasure-expedition cases and 207 regression).
 - PASS: offscreen graphical suite with 2, 3 and 4 teams, including deposit targeting, invalid selection, cancellation, scorecard, empty cargo and continued sailing.
 - PENDING: Windows/PyCharm interaction and game balance.
+
+
+## Alpha 8: The Great Surge
+
+Run `python main.py --seed 2026 --players 4 --start --no-events --no-creatures` for
+an isolated endgame test, then repeat with normal ocean events and creatures.
+The default game starts with the surge enabled.
+
+| ID | Procedure | Expected result |
+|---|---|---|
+| C01 | Start with a fresh board | Stable, 0% flooding, no countdown and no exposed exact threshold |
+| C02 | Let ordinary erosion accumulate | Amber instability at 35%, critical at 45% if warning not already triggered |
+| C03 | Cross the seed-specific threshold during coastal collapse | Warning appears immediately; upcoming final round number shown |
+| C04 | Cross threshold during end-of-round tide | Next round is final; every unresolved team has the usual turn |
+| C05 | Pass through warning round and inspect all remaining teams | Exactly one full additional round regardless of trigger order; resolved teams skipped |
+| C06 | Deposit treasure or permanently evacuate in final round | Existing actions and AP costs remain valid; secure points update immediately |
+| C07 | Leave crew on land, in water and aboard at final deadline | All unresolved crew become lost, all boats and remaining island tiles removed; stations intact |
+| C08 | Review final results | Great Surge heading; correct rescue, loss, deposit, objective and tie-break scoring; no unsecured treasure credit |
+| C09 | Close final scorecard, review board, reopen results | Flooded board has no live crew, vessels, creatures or salvage; stable final rankings |
+| C10 | Finish all rescues before deadline | Match ends normally without forced surge |
+| C11 | Reset or run --no-catastrophe, --calm or --classic-turns | Fresh countdown, no surge in disabled modes |
+
+- PASS: 224 engine tests (9 new and 215 regression).
+- PASS: full offscreen graphical tests for 2, 3 and 4 teams: warning, full final round, final-round rescue, terminal results and board reset.
+- PENDING: manual Windows/PyCharm playtesting and threshold/fleet/pacing balance.

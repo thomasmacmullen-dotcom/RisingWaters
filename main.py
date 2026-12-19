@@ -16,6 +16,7 @@ def main():
     parser.add_argument("--no-events",action="store_true",help="keep flooding, disable ocean events")
     parser.add_argument("--legacy-vessels",action="store_true",help="use Alpha 3 vessel rules (open helm, no transfers or abandonment)")
     parser.add_argument("--no-creatures",action="store_true",help="disable mobile marine hazards")
+    parser.add_argument("--no-catastrophe",action="store_true",help="disable the Great Surge; retain standard erosion")
     parser.add_argument("--no-artifacts",action="store_true",help="disable artifact sites and artifact scoring")
     parser.add_argument("--no-specializations",action="store_true",help="use Alpha 5 crew movement and role rules")
     parser.add_argument("--no-tactics",action="store_true",help="disable tactical field notes")
@@ -40,7 +41,7 @@ def main():
     view=IslandScene(args.seed,args.players,rising_tide=not args.calm,
                      ocean_events=not (args.calm or args.no_events),
                      structured_turns=not args.classic_turns, discoveries=not args.no_discoveries, creatures=not args.no_creatures,
-                     shared_vessels=not args.legacy_vessels,tactics=not args.no_tactics,specializations=not args.no_specializations,artifacts=not args.no_artifacts)
+                     shared_vessels=not args.legacy_vessels,tactics=not args.no_tactics,specializations=not args.no_specializations,artifacts=not args.no_artifacts,catastrophe=not args.no_catastrophe)
     if args.auto_deploy or args.start:
         view.input("f")
     if args.start:
@@ -54,6 +55,7 @@ def main():
         from game.equipment import EquipmentKind as Gear
         from game.scoring import RESCUE_VALUES
         from game.phases import TurnPhase
+        view.catastrophe_enabled=False  # previous-version graphical regressions
         view.artifacts_enabled=False
         view.specializations_enabled=False
         view.tactics_enabled=False
@@ -1109,6 +1111,83 @@ def main():
         assert "floats through" in view.inspector.text
         view.input('r');view.input('r')
         assert view.match is None and not view.artifact_visuals and not view.artifact_mode
+        # Alpha 8: actual collapse confirmation, one complete final round,
+        # rescue during the warning, catastrophic board sync and results.
+        from math import ceil
+        from game.catastrophe import SurgeStage
+        view.catastrophe_enabled=True
+        view.rising_tide=True;view.ocean_events=False;view.creatures_enabled=False
+        view.rebuild(2026);view.input('f');view.input('enter')
+        m=view.match
+        assert m.surge_stage is SurgeStage.STABLE and not view.surge_banner.enabled
+        station,water=next((s.coord,n) for s in m.board.stations for n in s.coord.neighbors()
+                            if m.tide.is_water(n) and m.vessel_at(n) is None)
+        vid=next(iter(m.vessels));cid="T1-1"
+        m._vessels[vid]=replace(m.vessels[vid],coord=water)
+        m._crew[cid]=replace(m.crew[cid],land=None,vessel_id=vid)
+        target=next(h for h in m.tide.coastal_targets() if m.crew_at(h) is None)
+        # Arrange a near-threshold board without disturbing deployed crew.
+        count=ceil(m.surge._threshold*len(m.board.land)/100)-1
+        flooded=[t.coord for t in m.board.land if m.crew_at(t.coord) is None and t.coord!=target][:count]
+        assert len(flooded)==count
+        for h in flooded:m.tide._integrity[h]=0
+        m.tide._flooded.update(flooded);m._artifacts.flood(flooded,m.round)
+        m.tide._integrity[target]=1
+        view._sync_tide();view._sync_pieces();view._refresh_match()
+        assert m.surge.final_round is None
+        view.input('enter');view.input('enter');view.click_tile(target);view.input('enter')
+        assert m.surge_stage is SurgeStage.WARNING and view.surge_banner.enabled
+        assert "Final round begins next" in view.surge_detail.text
+        if args.screenshot:
+            for _ in range(4):
+                app.taskMgr.step();app.graphicsEngine.renderFrame()
+            preview=args.screenshot.with_name(args.screenshot.stem+"_surge_warning"+args.screenshot.suffix)
+            app.win.saveScreenshot(Filename.fromOsSpecific(str(preview.resolve())))
+        view.input('enter')
+        def finish_graphical_turn():
+            if m.phase==TurnPhase.PREPARATION:view.input('enter')
+            if m.phase==TurnPhase.MANEUVER:view.input('enter')
+            if m.phase==TurnPhase.COASTAL_COLLAPSE:
+                if m.collapse_targets:view.click_tile(max(m.collapse_targets,key=lambda h:m.tide.integrity[h]))
+                view.input('enter')
+            if m.phase==TurnPhase.OCEAN_ACTIVITY:view.input('enter')
+        while m.round==1:finish_graphical_turn()
+        assert m.round==2 and m.surge_stage is SurgeStage.FINAL_ROUND
+        assert "FINAL ROUND" in view.surge_detail.text
+        if args.screenshot:
+            for _ in range(4):
+                app.taskMgr.step();app.graphicsEngine.renderFrame()
+            preview=args.screenshot.with_name(args.screenshot.stem+"_surge_final_round"+args.screenshot.suffix)
+            app.win.saveScreenshot(Filename.fromOsSpecific(str(preview.resolve())))
+        # Use the actual GUI during the final round to save one passenger.
+        view.input('enter');view.click_tile(water);view.input('tab')
+        assert view.actor_id==cid
+        view.click_tile(station)
+        assert m.crew[cid].rescued
+        teams=[]
+        while not m.finished:
+            teams.append(m.active_team);finish_graphical_turn()
+        assert tuple(teams)==m.teams and m.last_surge.round==2
+        assert m.finished and m.score(m.teams[0]).base==3 and m.results.winners==(m.teams[0],)
+        assert view.scorecard.enabled and "GREAT SURGE" in view.scorecard.heading.text
+        assert not m.vessels and not m.artifact_sites and not view.artifact_visuals
+        assert view.flood_visuals==m.tide.flooded=={t.coord for t in m.board.land}
+        if args.screenshot:
+            for _ in range(4):
+                app.taskMgr.step();app.graphicsEngine.renderFrame()
+            preview=args.screenshot.with_name(args.screenshot.stem+"_surge_results"+args.screenshot.suffix)
+            app.win.saveScreenshot(Filename.fromOsSpecific(str(preview.resolve())))
+        view.input('o')
+        assert view.surge_banner.enabled and view.surge_head.text=="THE GREAT SURGE"
+        assert all(not root.enabled for root in view.vessel_visuals.values())
+        assert all(not root.enabled for root in view.crew_visuals.values())
+        if args.screenshot:
+            for _ in range(4):
+                app.taskMgr.step();app.graphicsEngine.renderFrame()
+            preview=args.screenshot.with_name(args.screenshot.stem+"_surge_board"+args.screenshot.suffix)
+            app.win.saveScreenshot(Filename.fromOsSpecific(str(preview.resolve())))
+        view.input('r');view.input('r')
+        assert view.match is None and not view.surge_banner.enabled and not view.flood_visuals
         print("GRAPHICS SMOKE TEST PASSED")
         app.destroy()
     else:
