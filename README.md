@@ -1,10 +1,10 @@
 # Rising Waters
 
-**Version 0.3 Beta 1 Update 2: Fleet and Hazard Balance**
+**Version 0.3 RC1: Release Readiness**
 
 [![Engine tests](https://github.com/thomasmacmullen-dotcom/RisingWaters/actions/workflows/tests.yml/badge.svg)](https://github.com/thomasmacmullen-dotcom/RisingWaters/actions/workflows/tests.yml)
 
-[Development roadmap](ROADMAP.md) | [Changelog](CHANGELOG.md) | [Acceptance checklist](docs/acceptance.md)
+[Development roadmap](ROADMAP.md) | [Changelog](CHANGELOG.md) | [Acceptance checklist](docs/acceptance.md) | [Windows and PyCharm setup](docs/quickstart.md)
 
 Rising Waters is an original 3D island evacuation strategy game made in Python with Ursina.
 The island erodes and submerges during play, while predictable ocean events continually change navigation routes. Each expedition carries limited-use rescue equipment and competes for public rescue points and objective bonuses. Players can direct localized coastal erosion during a dedicated turn phase. Ordinary submerged land hexes reveal hidden discoveries that can change the rescue plan. Three roaming marine creatures add predictable tactical hazards and vessel hull damage. Competing expeditions share vessels through dynamic helms, cooperative maintenance, transfers and deliberate abandonment. Recoverable field notes introduce preparation abilities and defensive reactions. Six crew members per team share four specialized roles with distinct tactical strengths and can deliberately enter coastal water. Expeditions may excavate or salvage artifacts and earn extra points by delivering their cargo to rescue stations. As flooding reaches a hidden critical threshold, the Great Surge gives every surviving expedition one final round to evacuate.
@@ -28,6 +28,15 @@ The island erodes and submerges during play, while predictable ocean events cont
 ![Immediately submerged coastal hex and stranded crew in the ocean activity phase](docs/coastal_submerged_preview.png)
 
 ![Crew specialization guide](docs/crew_guide_preview.png)
+
+## Release candidate
+
+RC1 freezes the accepted Beta 1 Update 2 gameplay profiles. It adds launch
+diagnostics, safer restart confirmation, additional regression checks and a
+fresh-install guide. The default remains Standard pace, tuned crew balance and
+tuned fleet balance. This is a local, shared-screen strategy game; no main menu,
+AI opponents, saved matches, standalone installer or network play yet. See
+the [RC1 acceptance checklist](docs/acceptance.md#v03-rc1-release-readiness).
 
 ## Beta 1 Update 2: Fleet and hazard balance
 
@@ -222,7 +231,8 @@ Those balance parameters will be revisited after larger-team playtesting.
 
 ## Quick start
 
-Use your working Rising Waters Python interpreter (Python 3.12 or newer with Ursina 8.3.0).
+Use Python 3.12 (recommended and tested) with Ursina 8.3.0. See the [fresh setup guide](docs/quickstart.md) for an isolated environment.
+Run `python main.py --version` to check the build before opening a window.
 Extract the ZIP, open the RisingWaters directory in PyCharm, and run:
 
 ```powershell
@@ -668,8 +678,10 @@ voluntary movement remains possible. An anchor stays attached to the vessel for
 the rest of that round, and still blocks other drift actors from entering its
 occupied hex. Forecast-only *weather* hazards do not authorize anchors or storm kits; the
 public next marine activation can authorize them. With `--no-events --no-creatures`,
-only flotation/swimming equipment is usable; with `--calm`, no equipment can
-currently be activated because neither hazards nor flooding occur.
+only flotation/swimming equipment is usable. With `--calm`, Life Jackets, anchors and
+storm kits are unavailable; Swim Fins and Emergency Rafts can still be used on
+eligible swimmers. Deliberate swimming still consumes flotation over successive
+rounds even though land does not flood.
 
 **Try it:** Start with the default seed, select one of your own crew on land
 and press 5. The inventory decreases, AP drops by one, and the item shows ON.
@@ -871,7 +883,7 @@ the selected hex. Tab cycles the selected boat and your own passengers.
 | V | Not used | Toggle next-round ocean forecast |
 | O | Not used | Open/close live scorecard or final results |
 | 5 / 6 / 7 / 8 / 9 | Not used | Activate equipment on selected actor (or click item) |
-| 2 / 3 / 4 | Change teams | Press twice to restart |
+| 2 / 3 / 4 | Change teams | Press the same key twice to restart |
 | N | Next seed | Press twice to restart on next seed |
 | R | Reset setup | Press twice to restart same seed |
 | WASD | Pan | Pan |
@@ -879,6 +891,8 @@ the selected hex. Tab cycles the selected boat and your own passengers.
 | Mouse wheel | Zoom | Zoom |
 | Home | Reset camera | Reset camera |
 | Esc | Quit | Close scorecard, crew guide or field-note panel if open; otherwise quit |
+
+An intervening selection, camera command, panel command or other gameplay control cancels a pending restart. Key release does not cancel it.
 
 Restart clears placements, match progress, catastrophe countdown, tide, event conditions, flooded terrain, discoveries, creature positions, hull damage, helm pennants, private surveys, specialty usage, recovered/expired/deposited artifacts, notes and equipment effects, clears scores and objectives, and restocks each team. No game saves yet.
 

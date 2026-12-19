@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.3-rc1: Release Readiness
+
+- Freeze Standard pacing and tuned crew/fleet rules from the accepted Update 2.
+- Add `--version` and a clear dependency-install message before graphics initialization.
+- Cancel pending destructive restarts when a different gameplay, camera or modal command intervenes; retain normal consecutive-key confirmation.
+- Document fresh Windows/PyCharm installation, practice-mode limits and the final acceptance checklist.
+- Add seeded legal-action stress tests and clean-interpreter launch regressions; automate offscreen graphics smoke tests in a separate CI job.
+- Final interactive Windows acceptance and competitive human balance evaluation remain pending.
+
 ## v0.3-beta1-update2: Fleet and Hazard Balance
 
 - Add a seeded reserve vessel to three- and four-team matches without moving original boats or crew. Four seats and shared helms are unchanged.
@@ -7,7 +16,7 @@
 - Schedule two rotating marine activation slots per round, independent of team count. Quiet turns retain Ocean Activity and ordinary tide/weather resolution.
 - Display quiet turns and upcoming creatures; suppress unavailable marine range and preserve the original profile via `--fleet-balance beta1`.
 - Add fleet and marine outcome telemetry, paired comparisons and targeted engine/graphics regressions.
-- Validation: 245 engine tests, 2-/3-/4-team offscreen graphical tests, and 72 completed scripted matches. Human competitive playtesting remains pending.
+- Validation: 245 engine tests, 2-/3-/4-team offscreen graphical tests, and 72 completed scripted matches. Accepted and published. Human competitive playtesting remains pending.
 
 ## v0.3-beta1-update1: Character and Treasure Balance
 

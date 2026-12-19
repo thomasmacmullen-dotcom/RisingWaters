@@ -9,6 +9,7 @@ from game.deployment import CREW_PER_TEAM
 
 def main():
     parser=argparse.ArgumentParser(description="Rising Waters evacuation strategy game")
+    parser.add_argument("--version",action="version",version=f"Rising Waters v{VERSION}")
     parser.add_argument("--pace",choices=PACES,default=STANDARD.key,help="standard: 5 AP / 4-round tide; alpha8: 4 AP / 3-round tide")
     parser.add_argument("--crew-balance",choices=CREW_BALANCES,default=TUNED.key,help="tuned: revised crew and treasure balance; beta1: original Beta 1 values")
     parser.add_argument("--fleet-balance",choices=FLEET_BALANCES,default=FLEET_TUNED.key,help="tuned: scaled fleet and marine cadence; beta1: original fleet and hazards")
@@ -16,7 +17,7 @@ def main():
     parser.add_argument("--players",type=int,choices=(2,3,4),default=2,help="number of expedition teams")
     parser.add_argument("--auto-deploy",action="store_true",help="start with the crew automatically placed")
     parser.add_argument("--start",action="store_true",help="auto-deploy and begin a match")
-    parser.add_argument("--calm",action="store_true",help="disable flooding and ocean events for maneuver practice")
+    parser.add_argument("--calm",action="store_true",help="disable flooding, ocean events and marine threats for maneuver practice")
     parser.add_argument("--no-events",action="store_true",help="keep flooding, disable ocean events")
     parser.add_argument("--legacy-vessels",action="store_true",help="use Alpha 3 vessel rules (open helm, no transfers or abandonment)")
     parser.add_argument("--no-creatures",action="store_true",help="disable mobile marine hazards")
@@ -32,10 +33,16 @@ def main():
     if args.screenshot and not args.smoke_test:
         parser.error("--screenshot requires --smoke-test")
     # Import graphics only after command-line parsing, so --help needs no engine.
-    if args.smoke_test:
-        from panda3d.core import loadPrcFileData
-        loadPrcFileData("", "load-display p3headlessgl\naudio-library-name null")
-    from ursina import Ursina, window, color, raycast, Vec3
+    try:
+        if args.smoke_test:
+            from panda3d.core import loadPrcFileData
+            loadPrcFileData("", "load-display p3headlessgl\naudio-library-name null")
+        from ursina import Ursina, window, color, raycast, Vec3
+    except ModuleNotFoundError as exc:
+        if exc.name not in ("ursina", "panda3d", "panda3d.core"):
+            raise
+        parser.exit(1, "Rising Waters needs Ursina and Panda3D. Install dependencies with:\n"
+                       "  python -m pip install -r requirements.txt\n")
     from graphics.island_scene import IslandScene
     app=Ursina(title=f"Rising Waters | v{VERSION}",size=(1280,720),fullscreen=False,
                borderless=False,development_mode=False,editor_ui_enabled=False,
@@ -1260,6 +1267,21 @@ def main():
             before=m.marine.activations;finish_graphical_turn()
             assert m.marine.activations==before+int(due)
         assert m.round==2 and m.marine.activations==2 and m.points==5
+        # RC1: a modal or camera command must cancel a pending destructive reset.
+        view.input("r")
+        assert view.pending_reset=="r" and view.match is m
+        view.input("r up")
+        assert view.pending_reset=="r"
+        view.input("i")
+        assert view.role_panel.enabled and view.pending_reset is None
+        view.input("escape")
+        view.input("r")
+        assert view.match is m and view.pending_reset=="r"
+        view.input("home")
+        assert view.match is m and view.pending_reset is None
+        view.input("r");view.input("r")
+        assert view.match is None and view.pending_reset is None
+        assert view.pace==STANDARD and view.crew_balance==TUNED and view.fleet_balance==FLEET_TUNED
         print("GRAPHICS SMOKE TEST PASSED")
         app.destroy()
     else:

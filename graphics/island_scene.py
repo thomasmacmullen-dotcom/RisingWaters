@@ -1529,6 +1529,16 @@ class IslandScene(Entity):
         camera.fov=self.zoom
 
     def input(self,key):
+        # Confirmation requires consecutive reset commands, not simply two
+        # presses sometime during the match. Ignore key-release/hold events.
+        if self.pending_reset is not None and key in (
+                "i","space","backspace","f","enter","tab","c","v","o","g","h",
+                "m","b","t","k","j","p","left mouse down","scroll up","scroll down",
+                "home","w","a","s","d","left arrow","right arrow","up arrow",
+                "down arrow","escape",*EQUIPMENT_KEYS):
+            self.pending_reset=None
+            if self.match is not None:
+                self._refresh_match("Restart cancelled.")
         if self.role_panel.enabled:
             if key in ('i','escape'):
                 self._hide_roles()

@@ -524,4 +524,45 @@ Launch default Standard/tuned with each player count. Compare with
 - PASS: 245 engine tests (236 regressions plus nine fleet balance tests).
 - PASS: two-, three- and four-team offscreen graphical smoke tests, including actual emergency dispatch, tuned fleet setup and quiet/scheduled marine turns.
 - PASS: 72 completed scripted matches with no unresolved crew; see [fleet balance report](beta1_update2_balance.md).
-- PENDING: human desktop acceptance and competitive strategy evaluation.
+- ACCEPTED: Update 2 published; broader competitive human strategy evaluation remains pending.
+
+## v0.3 RC1: Release readiness
+
+Gameplay is frozen to the accepted Update 2 defaults. Complete the following
+on a real Windows desktop, preferably from a clean extracted source ZIP.
+Use [fresh setup instructions](quickstart.md).
+
+| ID | Procedure | Expected result |
+|---|---|---|
+| RC01 | Create a clean Python 3.12 environment; install requirements; run `python main.py --version` | Prints Rising Waters v0.3 RC1; normal launch opens a playable desktop window |
+| RC02 | Start 2 teams manually; place, undo, autofill and begin | 6 crew per team, 3 boats; no treasure revealed before match start |
+| RC03 | Repeat for 3 and 4 teams | 18/24 crew, 5/6 boats, clear numbered role labels and matching profile |
+| RC04 | Pan, orbit, zoom, Home; select crew, vessel and Tab passengers | Camera returns to normal; selections and action targets stay synchronized |
+| RC05 | Play through Preparation, Maneuver, Collapse and Ocean Activity | 5 AP (6 with Rally), correct movement costs, legal coast targeting and rotating marine slots; 4-round tide |
+| RC06 | Recover supplies, use equipment/specialties, inspect shared helm, repair and transfer | Valid actions only, accurate labels, AP and inventory |
+| RC07 | Find an artifact, collect, deposit at station and move away; later rescue or lose carrier | Hidden until discovered; banked treasure never lost or counted twice; crew remains active until rescued or lost |
+| RC08 | Open I, T and O panels and close them; use R, open I, close I, press R again | Normal panel display; first R after closing opens confirmation rather than resetting |
+| RC09 | Confirm R twice, N twice and a new team count twice | Match restarts, correct seed and fleet; all transient state cleared, selected profiles retained |
+| RC10 | Play complete competitive match through Great Surge or evacuation | Warning and full final round if surge occurs; all crew resolved; final score, objectives, artifact points and winners reconcile |
+| RC11 | Close result panel, restart, launch with alternate profiles and calm practice | No stale score/hazard/selection; options and expected mechanics retained |
+| RC12 | Review CI and release documentation | Engine and graphical checks pass; new menu, save/load, AI, installer and networking are explicitly deferred |
+
+RC1 is ready for stable publication only after manual desktop acceptance and
+passing CI. Scripted matches and offscreen graphics are not substitutes for
+interactive Windows testing or broad competitive human balance testing.
+
+### RC1 local automated verification
+
+- PASS: 251 engine tests (245 Update 2 regressions and 6 release checks).
+  The new tests include 18 seeded complete matches, auditing legal actions
+  individually for crew state, occupancy, flotation, hull strain, AP,
+  equipment and note inventory, artifact conservation, rescue scores, permanent
+  deposits, standings and surge cleanup.
+- PASS: 2-, 3- and 4-team offscreen graphical smoke tests on Python 3.12 /
+  Ursina 8.3.0, including reset-confirmation cancellation.
+- PASS: reran both matched benchmark commands from
+  [Update 2 balance report](beta1_update2_balance.md). All 72 matches completed
+  and their parsed JSON results (including individual actions, scores and
+  outcomes) were exactly identical to the accepted Update 2 reports.
+- PENDING: hosted GitHub Actions checks and interactive Windows desktop
+  acceptance of this candidate. No change to balance based on synthetic runs.
