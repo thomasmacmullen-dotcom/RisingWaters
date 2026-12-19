@@ -9,7 +9,7 @@ from graphics.geometry import prism, cone, selection_ring
 from game.deployment import Deployment, DeploymentError, CREW_PER_TEAM
 from graphics.pieces import crew_piece, vessel_piece, cube
 from game.maneuver import Match, ManeuverError, ActionKind, VESSEL_CAPACITY
-from game.tide import TIDE_INTERVAL
+from game.balance import ALPHA8, STANDARD
 from game.catastrophe import SurgeStage
 from game.ocean import EventKind
 from game.equipment import EquipmentKind, EQUIPMENT_KEYS, EQUIPMENT_HINTS
@@ -41,7 +41,7 @@ HEIGHT = {Terrain.SEA: 0, Terrain.LOWLAND: .32, Terrain.GRASSLAND: .72,
           Terrain.HIGHLAND: 1.16, Terrain.PEAK: 1.72, Terrain.STATION: .12}
 
 class IslandScene(Entity):
-    def __init__(self, seed, players=2, rising_tide=True, ocean_events=True, structured_turns=True, discoveries=True, creatures=True, shared_vessels=True, tactics=True, specializations=True, artifacts=True, catastrophe=True, **kwargs):
+    def __init__(self, seed, players=2, rising_tide=True, ocean_events=True, structured_turns=True, discoveries=True, creatures=True, shared_vessels=True, tactics=True, specializations=True, artifacts=True, catastrophe=True, pace=STANDARD, **kwargs):
         super().__init__(**kwargs)
         self.players = players
         self.rising_tide = rising_tide
@@ -54,6 +54,7 @@ class IslandScene(Entity):
         self.specializations_enabled=specializations
         self.artifacts_enabled=artifacts
         self.catastrophe_enabled=catastrophe
+        self.pace=pace
         self.board_root = None
         self.visuals = {}
         self.selected = None
@@ -266,6 +267,7 @@ class IslandScene(Entity):
         self.results_shown=False
         if self.board_root is not None:
             destroy(self.board_root)
+        self.version_text.text=f"v{VERSION} | {(self.pace if self.structured_turns else ALPHA8).label}"
         self.board = generate_board(seed)
         self.deployment = Deployment(self.board, self.players)
         self.artifact_visuals={}
@@ -605,7 +607,7 @@ class IslandScene(Entity):
     def _start_match(self):
         self.match=Match(self.deployment,rising_tide=self.rising_tide,ocean_events=self.ocean_events,
                          structured_turns=self.structured_turns, discoveries=self.discoveries, creatures=self.creatures_enabled,
-                         shared_vessels=self.shared_vessels,tactics=self.tactics_enabled,specializations=self.specializations_enabled,artifacts=self.artifacts_enabled,catastrophe=self.catastrophe_enabled)
+                         shared_vessels=self.shared_vessels,tactics=self.tactics_enabled,specializations=self.specializations_enabled,artifacts=self.artifacts_enabled,catastrophe=self.catastrophe_enabled,pace=self.pace)
         self.actor_id=None
         self.equipment_panel.enabled=True
         self.right_panel.scale_y=.80
@@ -992,7 +994,7 @@ class IslandScene(Entity):
         self.tide_text.color=color.rgb32(*palette.get(stage,(130,205,207)))
         if match.surge.enabled:
             n=len(match.tide.flooded)
-            until=TIDE_INTERVAL-match.tide.completed_rounds%TIDE_INTERVAL
+            until=match.tide.rounds_until_rise
             risk={SurgeStage.WARNING:"SURGE WARNING",SurgeStage.FINAL_ROUND:"FINAL ROUND",
                   SurgeStage.STRUCK:"SURGE STRUCK"}.get(stage,stage.value.upper())
             first=f"Tide {match.tide.level} | {n}/{len(match.board.land)} flooded"
@@ -1022,7 +1024,7 @@ class IslandScene(Entity):
         tide=match.tide
         self.count_text.text=f"{len(self.board.land)-len(tide.flooded)} dry | {len(match.vessels)} boats | {len(self.board.stations)} stations"
         if tide.enabled:
-            until=TIDE_INTERVAL-tide.completed_rounds%TIDE_INTERVAL
+            until=tide.rounds_until_rise
             self.tide_text.text=f"Tide {tide.level} | {len(tide.flooded)}/{len(self.board.land)} flooded\nNext rise: {until} round(s)"
         else:
             self.tide_text.text="Calm-water practice mode"

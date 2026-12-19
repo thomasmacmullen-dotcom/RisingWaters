@@ -1,6 +1,6 @@
 # Rising Waters development roadmap
 
-Current baseline: **v0.3 Alpha 8** (Catastrophic Endgame).
+Current baseline: **v0.3 Beta 1** (Gameplay Balancing, candidate).
 
 ## Core gameplay
 
@@ -15,7 +15,7 @@ Current baseline: **v0.3 Alpha 8** (Catastrophic Endgame).
 - [x] Permanent treasure deposits without evacuating; repeat exploration trips
 - [x] Expedition objectives and scorecard
 - [x] **v0.3 Alpha 8: Catastrophic Endgame**: original, escalating island-wide emergency, clear warnings and terminal resolution
-- [ ] **v0.3 Beta 1: Gameplay Balancing**: six-crew pacing, AP, boats, role and artifact balance, creature and tide timing
+- [ ] **v0.3 Beta 1: Gameplay Balancing**: Standard pacing implemented with Alpha 8 comparison profile, scripted benchmark and initial results; manual pacing, role and artifact balance, boats and creature timing remain under evaluation
 - [ ] **v0.3 RC1**: desktop acceptance, regression fixes and release readiness
 - [ ] **v0.3**: first stable core gameplay release
 

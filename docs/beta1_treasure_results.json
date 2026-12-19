@@ -1,0 +1,1922 @@
+{
+  "summary": {
+    "alpha8": {
+      "overall": {
+        "rounds": 6.11,
+        "turns": 18,
+        "rescued": 7.22,
+        "lost": 10.78,
+        "unresolved": 0,
+        "secured_artifacts": 1.72,
+        "artifact_points": 4.67,
+        "total_points": 43.72,
+        "matches": 18,
+        "rescue_percent": 40.1,
+        "surges": 18
+      },
+      "by_players": {
+        "2": {
+          "rounds": 6.5,
+          "turns": 12.83,
+          "rescued": 4.67,
+          "lost": 7.33,
+          "unresolved": 0,
+          "secured_artifacts": 1.5,
+          "artifact_points": 4.33,
+          "total_points": 31.33,
+          "matches": 6,
+          "rescue_percent": 38.9,
+          "surges": 6
+        },
+        "3": {
+          "rounds": 6.17,
+          "turns": 18.5,
+          "rescued": 7.67,
+          "lost": 10.33,
+          "unresolved": 0,
+          "secured_artifacts": 2,
+          "artifact_points": 5.67,
+          "total_points": 48,
+          "matches": 6,
+          "rescue_percent": 42.6,
+          "surges": 6
+        },
+        "4": {
+          "rounds": 5.67,
+          "turns": 22.67,
+          "rescued": 9.33,
+          "lost": 14.67,
+          "unresolved": 0,
+          "secured_artifacts": 1.67,
+          "artifact_points": 4,
+          "total_points": 51.83,
+          "matches": 6,
+          "rescue_percent": 38.9,
+          "surges": 6
+        }
+      }
+    },
+    "standard": {
+      "overall": {
+        "rounds": 7.17,
+        "turns": 21.06,
+        "rescued": 10.06,
+        "lost": 7.94,
+        "unresolved": 0,
+        "secured_artifacts": 3.06,
+        "artifact_points": 10.06,
+        "total_points": 66.39,
+        "matches": 18,
+        "rescue_percent": 55.9,
+        "surges": 18
+      },
+      "by_players": {
+        "2": {
+          "rounds": 7.67,
+          "turns": 15.17,
+          "rescued": 7.33,
+          "lost": 4.67,
+          "unresolved": 0,
+          "secured_artifacts": 2.5,
+          "artifact_points": 7.5,
+          "total_points": 50,
+          "matches": 6,
+          "rescue_percent": 61.1,
+          "surges": 6
+        },
+        "3": {
+          "rounds": 7.17,
+          "turns": 21.33,
+          "rescued": 10.5,
+          "lost": 7.5,
+          "unresolved": 0,
+          "secured_artifacts": 3.67,
+          "artifact_points": 12,
+          "total_points": 69.83,
+          "matches": 6,
+          "rescue_percent": 58.3,
+          "surges": 6
+        },
+        "4": {
+          "rounds": 6.67,
+          "turns": 26.67,
+          "rescued": 12.33,
+          "lost": 11.67,
+          "unresolved": 0,
+          "secured_artifacts": 3,
+          "artifact_points": 10.67,
+          "total_points": 79.33,
+          "matches": 6,
+          "rescue_percent": 51.4,
+          "surges": 6
+        }
+      }
+    }
+  },
+  "matches": [
+    {
+      "seed": 7,
+      "players": 2,
+      "pace": "alpha8",
+      "strategy": "treasure",
+      "hazards": true,
+      "rounds": 6,
+      "turns": 12,
+      "rescued": 3,
+      "lost": 9,
+      "unresolved": 0,
+      "secured_artifacts": 1,
+      "artifact_points": 4,
+      "total_points": 21,
+      "surge": true,
+      "final_round": 6,
+      "actions": {
+        "Board": 7,
+        "Emergency raft": 2,
+        "Evacuate": 3,
+        "Recover artifact": 5,
+        "Sail": 9,
+        "Swim": 9,
+        "Walk": 4
+      },
+      "team_scores": [
+        {
+          "team": "Coral",
+          "rescued": 2,
+          "lost": 4,
+          "artifact_points": 4,
+          "total": 17
+        },
+        {
+          "team": "Azure",
+          "rescued": 1,
+          "lost": 5,
+          "artifact_points": 0,
+          "total": 4
+        }
+      ]
+    },
+    {
+      "seed": 12,
+      "players": 2,
+      "pace": "alpha8",
+      "strategy": "treasure",
+      "hazards": true,
+      "rounds": 7,
+      "turns": 14,
+      "rescued": 6,
+      "lost": 6,
+      "unresolved": 0,
+      "secured_artifacts": 2,
+      "artifact_points": 4,
+      "total_points": 36,
+      "surge": true,
+      "final_round": 7,
+      "actions": {
+        "Board": 8,
+        "Emergency raft": 2,
+        "Evacuate": 6,
+        "Recover artifact": 5,
+        "Sail": 18,
+        "Swim": 7,
+        "Walk": 3
+      },
+      "team_scores": [
+        {
+          "team": "Coral",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 2,
+          "total": 19
+        },
+        {
+          "team": "Azure",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 2,
+          "total": 17
+        }
+      ]
+    },
+    {
+      "seed": 42,
+      "players": 2,
+      "pace": "alpha8",
+      "strategy": "treasure",
+      "hazards": true,
+      "rounds": 7,
+      "turns": 13,
+      "rescued": 7,
+      "lost": 5,
+      "unresolved": 0,
+      "secured_artifacts": 3,
+      "artifact_points": 9,
+      "total_points": 55,
+      "surge": true,
+      "final_round": 7,
+      "actions": {
+        "Board": 7,
+        "Emergency raft": 2,
+        "Evacuate": 7,
+        "Recover artifact": 5,
+        "Sail": 9,
+        "Swim": 7,
+        "Walk": 5
+      },
+      "team_scores": [
+        {
+          "team": "Coral",
+          "rescued": 4,
+          "lost": 2,
+          "artifact_points": 3,
+          "total": 29
+        },
+        {
+          "team": "Azure",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 6,
+          "total": 26
+        }
+      ]
+    },
+    {
+      "seed": 99,
+      "players": 2,
+      "pace": "alpha8",
+      "strategy": "treasure",
+      "hazards": true,
+      "rounds": 5,
+      "turns": 10,
+      "rescued": 3,
+      "lost": 9,
+      "unresolved": 0,
+      "secured_artifacts": 1,
+      "artifact_points": 4,
+      "total_points": 19,
+      "surge": true,
+      "final_round": 5,
+      "actions": {
+        "Board": 4,
+        "Emergency raft": 2,
+        "Evacuate": 3,
+        "Recover artifact": 3,
+        "Sail": 10,
+        "Swim": 8,
+        "Walk": 2
+      },
+      "team_scores": [
+        {
+          "team": "Coral",
+          "rescued": 2,
+          "lost": 4,
+          "artifact_points": 0,
+          "total": 9
+        },
+        {
+          "team": "Azure",
+          "rescued": 1,
+          "lost": 5,
+          "artifact_points": 4,
+          "total": 10
+        }
+      ]
+    },
+    {
+      "seed": 314,
+      "players": 2,
+      "pace": "alpha8",
+      "strategy": "treasure",
+      "hazards": true,
+      "rounds": 7,
+      "turns": 14,
+      "rescued": 5,
+      "lost": 7,
+      "unresolved": 0,
+      "secured_artifacts": 2,
+      "artifact_points": 5,
+      "total_points": 33,
+      "surge": true,
+      "final_round": 7,
+      "actions": {
+        "Board": 6,
+        "Emergency raft": 2,
+        "Evacuate": 5,
+        "Recover artifact": 6,
+        "Sail": 17,
+        "Swim": 8,
+        "Walk": 4
+      },
+      "team_scores": [
+        {
+          "team": "Coral",
+          "rescued": 2,
+          "lost": 4,
+          "artifact_points": 2,
+          "total": 10
+        },
+        {
+          "team": "Azure",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 3,
+          "total": 23
+        }
+      ]
+    },
+    {
+      "seed": 2026,
+      "players": 2,
+      "pace": "alpha8",
+      "strategy": "treasure",
+      "hazards": true,
+      "rounds": 7,
+      "turns": 14,
+      "rescued": 4,
+      "lost": 8,
+      "unresolved": 0,
+      "secured_artifacts": 0,
+      "artifact_points": 0,
+      "total_points": 24,
+      "surge": true,
+      "final_round": 7,
+      "actions": {
+        "Board": 3,
+        "Dispatch": 2,
+        "Emergency raft": 2,
+        "Evacuate": 4,
+        "Recover artifact": 4,
+        "Sail": 13,
+        "Swim": 11,
+        "Walk": 4
+      },
+      "team_scores": [
+        {
+          "team": "Coral",
+          "rescued": 2,
+          "lost": 4,
+          "artifact_points": 0,
+          "total": 14
+        },
+        {
+          "team": "Azure",
+          "rescued": 2,
+          "lost": 4,
+          "artifact_points": 0,
+          "total": 10
+        }
+      ]
+    },
+    {
+      "seed": 7,
+      "players": 3,
+      "pace": "alpha8",
+      "strategy": "treasure",
+      "hazards": true,
+      "rounds": 6,
+      "turns": 18,
+      "rescued": 4,
+      "lost": 14,
+      "unresolved": 0,
+      "secured_artifacts": 0,
+      "artifact_points": 0,
+      "total_points": 19,
+      "surge": true,
+      "final_round": 6,
+      "actions": {
+        "Board": 8,
+        "Emergency raft": 3,
+        "Evacuate": 4,
+        "Recover artifact": 5,
+        "Repair": 1,
+        "Sail": 15,
+        "Swim": 17,
+        "Walk": 2
+      },
+      "team_scores": [
+        {
+          "team": "Coral",
+          "rescued": 1,
+          "lost": 5,
+          "artifact_points": 0,
+          "total": 3
+        },
+        {
+          "team": "Azure",
+          "rescued": 2,
+          "lost": 4,
+          "artifact_points": 0,
+          "total": 13
+        },
+        {
+          "team": "Gold",
+          "rescued": 1,
+          "lost": 5,
+          "artifact_points": 0,
+          "total": 3
+        }
+      ]
+    },
+    {
+      "seed": 12,
+      "players": 3,
+      "pace": "alpha8",
+      "strategy": "treasure",
+      "hazards": true,
+      "rounds": 7,
+      "turns": 21,
+      "rescued": 11,
+      "lost": 7,
+      "unresolved": 0,
+      "secured_artifacts": 5,
+      "artifact_points": 14,
+      "total_points": 83,
+      "surge": true,
+      "final_round": 7,
+      "actions": {
+        "Board": 11,
+        "Dispatch": 2,
+        "Emergency raft": 2,
+        "Evacuate": 11,
+        "Recover artifact": 9,
+        "Repair": 6,
+        "Sail": 21,
+        "Swim": 6,
+        "Walk": 9
+      },
+      "team_scores": [
+        {
+          "team": "Coral",
+          "rescued": 4,
+          "lost": 2,
+          "artifact_points": 10,
+          "total": 36
+        },
+        {
+          "team": "Azure",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 0,
+          "total": 17
+        },
+        {
+          "team": "Gold",
+          "rescued": 4,
+          "lost": 2,
+          "artifact_points": 4,
+          "total": 30
+        }
+      ]
+    },
+    {
+      "seed": 42,
+      "players": 3,
+      "pace": "alpha8",
+      "strategy": "treasure",
+      "hazards": true,
+      "rounds": 6,
+      "turns": 18,
+      "rescued": 8,
+      "lost": 10,
+      "unresolved": 0,
+      "secured_artifacts": 2,
+      "artifact_points": 6,
+      "total_points": 49,
+      "surge": true,
+      "final_round": 6,
+      "actions": {
+        "Board": 9,
+        "Emergency raft": 1,
+        "Enter water": 1,
+        "Evacuate": 8,
+        "Recover artifact": 6,
+        "Repair": 4,
+        "Sail": 23,
+        "Swim": 6,
+        "Walk": 4
+      },
+      "team_scores": [
+        {
+          "team": "Coral",
+          "rescued": 2,
+          "lost": 4,
+          "artifact_points": 3,
+          "total": 13
+        },
+        {
+          "team": "Azure",
+          "rescued": 1,
+          "lost": 5,
+          "artifact_points": 0,
+          "total": 4
+        },
+        {
+          "team": "Gold",
+          "rescued": 5,
+          "lost": 1,
+          "artifact_points": 3,
+          "total": 32
+        }
+      ]
+    },
+    {
+      "seed": 99,
+      "players": 3,
+      "pace": "alpha8",
+      "strategy": "treasure",
+      "hazards": true,
+      "rounds": 5,
+      "turns": 15,
+      "rescued": 6,
+      "lost": 12,
+      "unresolved": 0,
+      "secured_artifacts": 1,
+      "artifact_points": 2,
+      "total_points": 27,
+      "surge": true,
+      "final_round": 5,
+      "actions": {
+        "Board": 9,
+        "Emergency raft": 2,
+        "Evacuate": 6,
+        "Recover artifact": 8,
+        "Repair": 1,
+        "Sail": 13,
+        "Swim": 9,
+        "Walk": 3
+      },
+      "team_scores": [
+        {
+          "team": "Coral",
+          "rescued": 2,
+          "lost": 4,
+          "artifact_points": 0,
+          "total": 12
+        },
+        {
+          "team": "Azure",
+          "rescued": 2,
+          "lost": 4,
+          "artifact_points": 0,
+          "total": 6
+        },
+        {
+          "team": "Gold",
+          "rescued": 2,
+          "lost": 4,
+          "artifact_points": 2,
+          "total": 9
+        }
+      ]
+    },
+    {
+      "seed": 314,
+      "players": 3,
+      "pace": "alpha8",
+      "strategy": "treasure",
+      "hazards": true,
+      "rounds": 7,
+      "turns": 21,
+      "rescued": 8,
+      "lost": 10,
+      "unresolved": 0,
+      "secured_artifacts": 3,
+      "artifact_points": 9,
+      "total_points": 58,
+      "surge": true,
+      "final_round": 7,
+      "actions": {
+        "Board": 9,
+        "Emergency raft": 2,
+        "Evacuate": 8,
+        "Recover artifact": 7,
+        "Repair": 3,
+        "Sail": 20,
+        "Swim": 16,
+        "Walk": 3
+      },
+      "team_scores": [
+        {
+          "team": "Coral",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 3,
+          "total": 23
+        },
+        {
+          "team": "Azure",
+          "rescued": 2,
+          "lost": 4,
+          "artifact_points": 4,
+          "total": 16
+        },
+        {
+          "team": "Gold",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 2,
+          "total": 19
+        }
+      ]
+    },
+    {
+      "seed": 2026,
+      "players": 3,
+      "pace": "alpha8",
+      "strategy": "treasure",
+      "hazards": true,
+      "rounds": 6,
+      "turns": 18,
+      "rescued": 9,
+      "lost": 9,
+      "unresolved": 0,
+      "secured_artifacts": 1,
+      "artifact_points": 3,
+      "total_points": 52,
+      "surge": true,
+      "final_round": 6,
+      "actions": {
+        "Board": 10,
+        "Emergency raft": 1,
+        "Evacuate": 9,
+        "Recover artifact": 9,
+        "Repair": 2,
+        "Sail": 19,
+        "Swim": 10,
+        "Walk": 3
+      },
+      "team_scores": [
+        {
+          "team": "Coral",
+          "rescued": 4,
+          "lost": 2,
+          "artifact_points": 0,
+          "total": 20
+        },
+        {
+          "team": "Azure",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 3,
+          "total": 23
+        },
+        {
+          "team": "Gold",
+          "rescued": 2,
+          "lost": 4,
+          "artifact_points": 0,
+          "total": 9
+        }
+      ]
+    },
+    {
+      "seed": 7,
+      "players": 4,
+      "pace": "alpha8",
+      "strategy": "treasure",
+      "hazards": true,
+      "rounds": 5,
+      "turns": 20,
+      "rescued": 5,
+      "lost": 19,
+      "unresolved": 0,
+      "secured_artifacts": 0,
+      "artifact_points": 0,
+      "total_points": 22,
+      "surge": true,
+      "final_round": 5,
+      "actions": {
+        "Board": 11,
+        "Emergency raft": 2,
+        "Evacuate": 5,
+        "Recover artifact": 7,
+        "Repair": 3,
+        "Sail": 22,
+        "Swim": 13,
+        "Walk": 3
+      },
+      "team_scores": [
+        {
+          "team": "Coral",
+          "rescued": 2,
+          "lost": 4,
+          "artifact_points": 0,
+          "total": 7
+        },
+        {
+          "team": "Azure",
+          "rescued": 1,
+          "lost": 5,
+          "artifact_points": 0,
+          "total": 6
+        },
+        {
+          "team": "Gold",
+          "rescued": 1,
+          "lost": 5,
+          "artifact_points": 0,
+          "total": 3
+        },
+        {
+          "team": "Violet",
+          "rescued": 1,
+          "lost": 5,
+          "artifact_points": 0,
+          "total": 6
+        }
+      ]
+    },
+    {
+      "seed": 12,
+      "players": 4,
+      "pace": "alpha8",
+      "strategy": "treasure",
+      "hazards": true,
+      "rounds": 6,
+      "turns": 24,
+      "rescued": 14,
+      "lost": 10,
+      "unresolved": 0,
+      "secured_artifacts": 4,
+      "artifact_points": 9,
+      "total_points": 81,
+      "surge": true,
+      "final_round": 6,
+      "actions": {
+        "Board": 14,
+        "Dispatch": 2,
+        "Emergency raft": 2,
+        "Evacuate": 14,
+        "Recover artifact": 10,
+        "Sail": 27,
+        "Swim": 8,
+        "Walk": 7
+      },
+      "team_scores": [
+        {
+          "team": "Coral",
+          "rescued": 2,
+          "lost": 4,
+          "artifact_points": 3,
+          "total": 15
+        },
+        {
+          "team": "Azure",
+          "rescued": 4,
+          "lost": 2,
+          "artifact_points": 2,
+          "total": 22
+        },
+        {
+          "team": "Gold",
+          "rescued": 4,
+          "lost": 2,
+          "artifact_points": 2,
+          "total": 22
+        },
+        {
+          "team": "Violet",
+          "rescued": 4,
+          "lost": 2,
+          "artifact_points": 2,
+          "total": 22
+        }
+      ]
+    },
+    {
+      "seed": 42,
+      "players": 4,
+      "pace": "alpha8",
+      "strategy": "treasure",
+      "hazards": true,
+      "rounds": 6,
+      "turns": 24,
+      "rescued": 12,
+      "lost": 12,
+      "unresolved": 0,
+      "secured_artifacts": 1,
+      "artifact_points": 2,
+      "total_points": 60,
+      "surge": true,
+      "final_round": 6,
+      "actions": {
+        "Board": 14,
+        "Emergency raft": 4,
+        "Enter water": 1,
+        "Evacuate": 12,
+        "Recover artifact": 8,
+        "Repair": 2,
+        "Sail": 21,
+        "Swim": 14,
+        "Walk": 5
+      },
+      "team_scores": [
+        {
+          "team": "Coral",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 0,
+          "total": 18
+        },
+        {
+          "team": "Azure",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 0,
+          "total": 11
+        },
+        {
+          "team": "Gold",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 0,
+          "total": 12
+        },
+        {
+          "team": "Violet",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 2,
+          "total": 19
+        }
+      ]
+    },
+    {
+      "seed": 99,
+      "players": 4,
+      "pace": "alpha8",
+      "strategy": "treasure",
+      "hazards": true,
+      "rounds": 5,
+      "turns": 20,
+      "rescued": 6,
+      "lost": 18,
+      "unresolved": 0,
+      "secured_artifacts": 1,
+      "artifact_points": 3,
+      "total_points": 30,
+      "surge": true,
+      "final_round": 5,
+      "actions": {
+        "Board": 10,
+        "Emergency raft": 2,
+        "Evacuate": 6,
+        "Recover artifact": 7,
+        "Repair": 3,
+        "Sail": 14,
+        "Swim": 17,
+        "Walk": 4
+      },
+      "team_scores": [
+        {
+          "team": "Coral",
+          "rescued": 1,
+          "lost": 5,
+          "artifact_points": 0,
+          "total": 4
+        },
+        {
+          "team": "Azure",
+          "rescued": 1,
+          "lost": 5,
+          "artifact_points": 0,
+          "total": 3
+        },
+        {
+          "team": "Gold",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 3,
+          "total": 20
+        },
+        {
+          "team": "Violet",
+          "rescued": 1,
+          "lost": 5,
+          "artifact_points": 0,
+          "total": 3
+        }
+      ]
+    },
+    {
+      "seed": 314,
+      "players": 4,
+      "pace": "alpha8",
+      "strategy": "treasure",
+      "hazards": true,
+      "rounds": 6,
+      "turns": 24,
+      "rescued": 11,
+      "lost": 13,
+      "unresolved": 0,
+      "secured_artifacts": 3,
+      "artifact_points": 7,
+      "total_points": 66,
+      "surge": true,
+      "final_round": 6,
+      "actions": {
+        "Board": 13,
+        "Dispatch": 5,
+        "Emergency raft": 2,
+        "Evacuate": 11,
+        "Recover artifact": 9,
+        "Repair": 3,
+        "Sail": 29,
+        "Swim": 7,
+        "Walk": 5
+      },
+      "team_scores": [
+        {
+          "team": "Coral",
+          "rescued": 2,
+          "lost": 4,
+          "artifact_points": 0,
+          "total": 12
+        },
+        {
+          "team": "Azure",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 2,
+          "total": 14
+        },
+        {
+          "team": "Gold",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 3,
+          "total": 20
+        },
+        {
+          "team": "Violet",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 2,
+          "total": 20
+        }
+      ]
+    },
+    {
+      "seed": 2026,
+      "players": 4,
+      "pace": "alpha8",
+      "strategy": "treasure",
+      "hazards": true,
+      "rounds": 6,
+      "turns": 24,
+      "rescued": 8,
+      "lost": 16,
+      "unresolved": 0,
+      "secured_artifacts": 1,
+      "artifact_points": 3,
+      "total_points": 52,
+      "surge": true,
+      "final_round": 6,
+      "actions": {
+        "Board": 10,
+        "Emergency raft": 4,
+        "Enter water": 1,
+        "Evacuate": 8,
+        "Recover artifact": 8,
+        "Sail": 18,
+        "Swim": 19,
+        "Walk": 7
+      },
+      "team_scores": [
+        {
+          "team": "Coral",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 0,
+          "total": 17
+        },
+        {
+          "team": "Azure",
+          "rescued": 2,
+          "lost": 4,
+          "artifact_points": 0,
+          "total": 14
+        },
+        {
+          "team": "Gold",
+          "rescued": 2,
+          "lost": 4,
+          "artifact_points": 3,
+          "total": 15
+        },
+        {
+          "team": "Violet",
+          "rescued": 1,
+          "lost": 5,
+          "artifact_points": 0,
+          "total": 6
+        }
+      ]
+    },
+    {
+      "seed": 7,
+      "players": 2,
+      "pace": "standard",
+      "strategy": "treasure",
+      "hazards": true,
+      "rounds": 7,
+      "turns": 14,
+      "rescued": 6,
+      "lost": 6,
+      "unresolved": 0,
+      "secured_artifacts": 3,
+      "artifact_points": 9,
+      "total_points": 46,
+      "surge": true,
+      "final_round": 7,
+      "actions": {
+        "Board": 9,
+        "Emergency raft": 2,
+        "Evacuate": 6,
+        "Recover artifact": 5,
+        "Sail": 11,
+        "Swim": 13,
+        "Walk": 10
+      },
+      "team_scores": [
+        {
+          "team": "Coral",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 7,
+          "total": 26
+        },
+        {
+          "team": "Azure",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 2,
+          "total": 20
+        }
+      ]
+    },
+    {
+      "seed": 12,
+      "players": 2,
+      "pace": "standard",
+      "strategy": "treasure",
+      "hazards": true,
+      "rounds": 8,
+      "turns": 16,
+      "rescued": 8,
+      "lost": 4,
+      "unresolved": 0,
+      "secured_artifacts": 4,
+      "artifact_points": 14,
+      "total_points": 63,
+      "surge": true,
+      "final_round": 8,
+      "actions": {
+        "Board": 7,
+        "Emergency raft": 2,
+        "Evacuate": 8,
+        "Recover artifact": 5,
+        "Sail": 30,
+        "Swim": 11,
+        "Walk": 6
+      },
+      "team_scores": [
+        {
+          "team": "Coral",
+          "rescued": 5,
+          "lost": 1,
+          "artifact_points": 2,
+          "total": 31
+        },
+        {
+          "team": "Azure",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 12,
+          "total": 32
+        }
+      ]
+    },
+    {
+      "seed": 42,
+      "players": 2,
+      "pace": "standard",
+      "strategy": "treasure",
+      "hazards": true,
+      "rounds": 8,
+      "turns": 16,
+      "rescued": 8,
+      "lost": 4,
+      "unresolved": 0,
+      "secured_artifacts": 3,
+      "artifact_points": 9,
+      "total_points": 58,
+      "surge": true,
+      "final_round": 8,
+      "actions": {
+        "Board": 8,
+        "Dispatch": 5,
+        "Emergency raft": 1,
+        "Evacuate": 8,
+        "Recover artifact": 5,
+        "Sail": 10,
+        "Swim": 13,
+        "Walk": 10
+      },
+      "team_scores": [
+        {
+          "team": "Coral",
+          "rescued": 5,
+          "lost": 1,
+          "artifact_points": 3,
+          "total": 32
+        },
+        {
+          "team": "Azure",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 6,
+          "total": 26
+        }
+      ]
+    },
+    {
+      "seed": 99,
+      "players": 2,
+      "pace": "standard",
+      "strategy": "treasure",
+      "hazards": true,
+      "rounds": 6,
+      "turns": 12,
+      "rescued": 6,
+      "lost": 6,
+      "unresolved": 0,
+      "secured_artifacts": 2,
+      "artifact_points": 6,
+      "total_points": 44,
+      "surge": true,
+      "final_round": 6,
+      "actions": {
+        "Board": 6,
+        "Emergency raft": 2,
+        "Evacuate": 6,
+        "Recover artifact": 3,
+        "Sail": 12,
+        "Swim": 11,
+        "Walk": 6
+      },
+      "team_scores": [
+        {
+          "team": "Coral",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 0,
+          "total": 19
+        },
+        {
+          "team": "Azure",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 6,
+          "total": 25
+        }
+      ]
+    },
+    {
+      "seed": 314,
+      "players": 2,
+      "pace": "standard",
+      "strategy": "treasure",
+      "hazards": true,
+      "rounds": 9,
+      "turns": 17,
+      "rescued": 9,
+      "lost": 3,
+      "unresolved": 0,
+      "secured_artifacts": 2,
+      "artifact_points": 5,
+      "total_points": 50,
+      "surge": true,
+      "final_round": 9,
+      "actions": {
+        "Board": 8,
+        "Dispatch": 2,
+        "Emergency raft": 2,
+        "Evacuate": 9,
+        "Recover artifact": 5,
+        "Sail": 24,
+        "Swim": 12,
+        "Walk": 8
+      },
+      "team_scores": [
+        {
+          "team": "Coral",
+          "rescued": 4,
+          "lost": 2,
+          "artifact_points": 2,
+          "total": 18
+        },
+        {
+          "team": "Azure",
+          "rescued": 5,
+          "lost": 1,
+          "artifact_points": 3,
+          "total": 32
+        }
+      ]
+    },
+    {
+      "seed": 2026,
+      "players": 2,
+      "pace": "standard",
+      "strategy": "treasure",
+      "hazards": true,
+      "rounds": 8,
+      "turns": 16,
+      "rescued": 7,
+      "lost": 5,
+      "unresolved": 0,
+      "secured_artifacts": 1,
+      "artifact_points": 2,
+      "total_points": 39,
+      "surge": true,
+      "final_round": 8,
+      "actions": {
+        "Board": 6,
+        "Emergency raft": 2,
+        "Evacuate": 7,
+        "Recover artifact": 4,
+        "Sail": 19,
+        "Swim": 13,
+        "Walk": 13
+      },
+      "team_scores": [
+        {
+          "team": "Coral",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 2,
+          "total": 19
+        },
+        {
+          "team": "Azure",
+          "rescued": 4,
+          "lost": 2,
+          "artifact_points": 0,
+          "total": 20
+        }
+      ]
+    },
+    {
+      "seed": 7,
+      "players": 3,
+      "pace": "standard",
+      "strategy": "treasure",
+      "hazards": true,
+      "rounds": 7,
+      "turns": 21,
+      "rescued": 8,
+      "lost": 10,
+      "unresolved": 0,
+      "secured_artifacts": 0,
+      "artifact_points": 0,
+      "total_points": 39,
+      "surge": true,
+      "final_round": 7,
+      "actions": {
+        "Board": 10,
+        "Emergency raft": 3,
+        "Evacuate": 8,
+        "Recover artifact": 5,
+        "Sail": 22,
+        "Swim": 26,
+        "Walk": 4
+      },
+      "team_scores": [
+        {
+          "team": "Coral",
+          "rescued": 2,
+          "lost": 4,
+          "artifact_points": 0,
+          "total": 9
+        },
+        {
+          "team": "Azure",
+          "rescued": 4,
+          "lost": 2,
+          "artifact_points": 0,
+          "total": 22
+        },
+        {
+          "team": "Gold",
+          "rescued": 2,
+          "lost": 4,
+          "artifact_points": 0,
+          "total": 8
+        }
+      ]
+    },
+    {
+      "seed": 12,
+      "players": 3,
+      "pace": "standard",
+      "strategy": "treasure",
+      "hazards": true,
+      "rounds": 8,
+      "turns": 23,
+      "rescued": 12,
+      "lost": 6,
+      "unresolved": 0,
+      "secured_artifacts": 6,
+      "artifact_points": 21,
+      "total_points": 93,
+      "surge": true,
+      "final_round": 8,
+      "actions": {
+        "Board": 13,
+        "Dispatch": 3,
+        "Emergency raft": 2,
+        "Evacuate": 12,
+        "Recover artifact": 10,
+        "Repair": 5,
+        "Sail": 23,
+        "Swim": 10,
+        "Walk": 23
+      },
+      "team_scores": [
+        {
+          "team": "Coral",
+          "rescued": 5,
+          "lost": 1,
+          "artifact_points": 9,
+          "total": 38
+        },
+        {
+          "team": "Azure",
+          "rescued": 4,
+          "lost": 2,
+          "artifact_points": 10,
+          "total": 36
+        },
+        {
+          "team": "Gold",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 2,
+          "total": 19
+        }
+      ]
+    },
+    {
+      "seed": 42,
+      "players": 3,
+      "pace": "standard",
+      "strategy": "treasure",
+      "hazards": true,
+      "rounds": 7,
+      "turns": 21,
+      "rescued": 13,
+      "lost": 5,
+      "unresolved": 0,
+      "secured_artifacts": 3,
+      "artifact_points": 9,
+      "total_points": 78,
+      "surge": true,
+      "final_round": 7,
+      "actions": {
+        "Board": 13,
+        "Dispatch": 4,
+        "Emergency raft": 1,
+        "Enter water": 1,
+        "Evacuate": 13,
+        "Recover artifact": 6,
+        "Sail": 21,
+        "Swim": 9,
+        "Walk": 10
+      },
+      "team_scores": [
+        {
+          "team": "Coral",
+          "rescued": 4,
+          "lost": 2,
+          "artifact_points": 5,
+          "total": 26
+        },
+        {
+          "team": "Azure",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 0,
+          "total": 12
+        },
+        {
+          "team": "Gold",
+          "rescued": 6,
+          "lost": 0,
+          "artifact_points": 4,
+          "total": 40
+        }
+      ]
+    },
+    {
+      "seed": 99,
+      "players": 3,
+      "pace": "standard",
+      "strategy": "treasure",
+      "hazards": true,
+      "rounds": 6,
+      "turns": 18,
+      "rescued": 8,
+      "lost": 10,
+      "unresolved": 0,
+      "secured_artifacts": 5,
+      "artifact_points": 18,
+      "total_points": 62,
+      "surge": true,
+      "final_round": 6,
+      "actions": {
+        "Board": 10,
+        "Dispatch": 3,
+        "Emergency raft": 2,
+        "Evacuate": 8,
+        "Recover artifact": 8,
+        "Sail": 16,
+        "Swim": 14,
+        "Walk": 11
+      },
+      "team_scores": [
+        {
+          "team": "Coral",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 9,
+          "total": 29
+        },
+        {
+          "team": "Azure",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 7,
+          "total": 24
+        },
+        {
+          "team": "Gold",
+          "rescued": 2,
+          "lost": 4,
+          "artifact_points": 2,
+          "total": 9
+        }
+      ]
+    },
+    {
+      "seed": 314,
+      "players": 3,
+      "pace": "standard",
+      "strategy": "treasure",
+      "hazards": true,
+      "rounds": 8,
+      "turns": 24,
+      "rescued": 11,
+      "lost": 7,
+      "unresolved": 0,
+      "secured_artifacts": 4,
+      "artifact_points": 12,
+      "total_points": 76,
+      "surge": true,
+      "final_round": 8,
+      "actions": {
+        "Board": 13,
+        "Dispatch": 7,
+        "Emergency raft": 2,
+        "Evacuate": 11,
+        "Recover artifact": 7,
+        "Repair": 3,
+        "Sail": 24,
+        "Swim": 18,
+        "Walk": 10
+      },
+      "team_scores": [
+        {
+          "team": "Coral",
+          "rescued": 4,
+          "lost": 2,
+          "artifact_points": 3,
+          "total": 29
+        },
+        {
+          "team": "Azure",
+          "rescued": 4,
+          "lost": 2,
+          "artifact_points": 7,
+          "total": 28
+        },
+        {
+          "team": "Gold",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 2,
+          "total": 19
+        }
+      ]
+    },
+    {
+      "seed": 2026,
+      "players": 3,
+      "pace": "standard",
+      "strategy": "treasure",
+      "hazards": true,
+      "rounds": 7,
+      "turns": 21,
+      "rescued": 11,
+      "lost": 7,
+      "unresolved": 0,
+      "secured_artifacts": 4,
+      "artifact_points": 12,
+      "total_points": 71,
+      "surge": true,
+      "final_round": 7,
+      "actions": {
+        "Board": 11,
+        "Emergency raft": 2,
+        "Evacuate": 11,
+        "Recover artifact": 9,
+        "Repair": 3,
+        "Sail": 22,
+        "Swim": 16,
+        "Walk": 8
+      },
+      "team_scores": [
+        {
+          "team": "Coral",
+          "rescued": 5,
+          "lost": 1,
+          "artifact_points": 5,
+          "total": 34
+        },
+        {
+          "team": "Azure",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 7,
+          "total": 25
+        },
+        {
+          "team": "Gold",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 0,
+          "total": 12
+        }
+      ]
+    },
+    {
+      "seed": 7,
+      "players": 4,
+      "pace": "standard",
+      "strategy": "treasure",
+      "hazards": true,
+      "rounds": 6,
+      "turns": 24,
+      "rescued": 11,
+      "lost": 13,
+      "unresolved": 0,
+      "secured_artifacts": 2,
+      "artifact_points": 6,
+      "total_points": 67,
+      "surge": true,
+      "final_round": 6,
+      "actions": {
+        "Board": 15,
+        "Emergency raft": 1,
+        "Evacuate": 11,
+        "Recover artifact": 8,
+        "Repair": 2,
+        "Sail": 24,
+        "Swim": 21,
+        "Walk": 13
+      },
+      "team_scores": [
+        {
+          "team": "Coral",
+          "rescued": 5,
+          "lost": 1,
+          "artifact_points": 6,
+          "total": 35
+        },
+        {
+          "team": "Azure",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 0,
+          "total": 17
+        },
+        {
+          "team": "Gold",
+          "rescued": 1,
+          "lost": 5,
+          "artifact_points": 0,
+          "total": 3
+        },
+        {
+          "team": "Violet",
+          "rescued": 2,
+          "lost": 4,
+          "artifact_points": 0,
+          "total": 12
+        }
+      ]
+    },
+    {
+      "seed": 12,
+      "players": 4,
+      "pace": "standard",
+      "strategy": "treasure",
+      "hazards": true,
+      "rounds": 7,
+      "turns": 28,
+      "rescued": 14,
+      "lost": 10,
+      "unresolved": 0,
+      "secured_artifacts": 3,
+      "artifact_points": 12,
+      "total_points": 88,
+      "surge": true,
+      "final_round": 7,
+      "actions": {
+        "Board": 15,
+        "Dispatch": 6,
+        "Emergency raft": 1,
+        "Enter water": 1,
+        "Evacuate": 14,
+        "Recover artifact": 11,
+        "Repair": 2,
+        "Sail": 29,
+        "Swim": 12,
+        "Walk": 23
+      },
+      "team_scores": [
+        {
+          "team": "Coral",
+          "rescued": 4,
+          "lost": 2,
+          "artifact_points": 12,
+          "total": 38
+        },
+        {
+          "team": "Azure",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 0,
+          "total": 13
+        },
+        {
+          "team": "Gold",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 0,
+          "total": 17
+        },
+        {
+          "team": "Violet",
+          "rescued": 4,
+          "lost": 2,
+          "artifact_points": 0,
+          "total": 20
+        }
+      ]
+    },
+    {
+      "seed": 42,
+      "players": 4,
+      "pace": "standard",
+      "strategy": "treasure",
+      "hazards": true,
+      "rounds": 7,
+      "turns": 28,
+      "rescued": 14,
+      "lost": 10,
+      "unresolved": 0,
+      "secured_artifacts": 5,
+      "artifact_points": 19,
+      "total_points": 96,
+      "surge": true,
+      "final_round": 7,
+      "actions": {
+        "Board": 17,
+        "Dispatch": 3,
+        "Emergency raft": 3,
+        "Enter water": 1,
+        "Evacuate": 14,
+        "Recover artifact": 7,
+        "Repair": 1,
+        "Sail": 21,
+        "Swim": 28,
+        "Walk": 7
+      },
+      "team_scores": [
+        {
+          "team": "Coral",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 0,
+          "total": 19
+        },
+        {
+          "team": "Azure",
+          "rescued": 4,
+          "lost": 2,
+          "artifact_points": 7,
+          "total": 27
+        },
+        {
+          "team": "Gold",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 0,
+          "total": 12
+        },
+        {
+          "team": "Violet",
+          "rescued": 4,
+          "lost": 2,
+          "artifact_points": 12,
+          "total": 38
+        }
+      ]
+    },
+    {
+      "seed": 99,
+      "players": 4,
+      "pace": "standard",
+      "strategy": "treasure",
+      "hazards": true,
+      "rounds": 6,
+      "turns": 24,
+      "rescued": 10,
+      "lost": 14,
+      "unresolved": 0,
+      "secured_artifacts": 2,
+      "artifact_points": 7,
+      "total_points": 66,
+      "surge": true,
+      "final_round": 6,
+      "actions": {
+        "Board": 15,
+        "Dispatch": 3,
+        "Emergency raft": 2,
+        "Evacuate": 10,
+        "Recover artifact": 8,
+        "Repair": 1,
+        "Sail": 18,
+        "Swim": 22,
+        "Walk": 13
+      },
+      "team_scores": [
+        {
+          "team": "Coral",
+          "rescued": 1,
+          "lost": 5,
+          "artifact_points": 0,
+          "total": 4
+        },
+        {
+          "team": "Azure",
+          "rescued": 2,
+          "lost": 4,
+          "artifact_points": 0,
+          "total": 14
+        },
+        {
+          "team": "Gold",
+          "rescued": 4,
+          "lost": 2,
+          "artifact_points": 7,
+          "total": 33
+        },
+        {
+          "team": "Violet",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 0,
+          "total": 15
+        }
+      ]
+    },
+    {
+      "seed": 314,
+      "players": 4,
+      "pace": "standard",
+      "strategy": "treasure",
+      "hazards": true,
+      "rounds": 7,
+      "turns": 28,
+      "rescued": 12,
+      "lost": 12,
+      "unresolved": 0,
+      "secured_artifacts": 4,
+      "artifact_points": 15,
+      "total_points": 80,
+      "surge": true,
+      "final_round": 7,
+      "actions": {
+        "Board": 13,
+        "Dispatch": 7,
+        "Emergency raft": 2,
+        "Evacuate": 12,
+        "Recover artifact": 9,
+        "Repair": 6,
+        "Sail": 31,
+        "Swim": 19,
+        "Walk": 10
+      },
+      "team_scores": [
+        {
+          "team": "Coral",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 10,
+          "total": 28
+        },
+        {
+          "team": "Azure",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 0,
+          "total": 15
+        },
+        {
+          "team": "Gold",
+          "rescued": 4,
+          "lost": 2,
+          "artifact_points": 3,
+          "total": 23
+        },
+        {
+          "team": "Violet",
+          "rescued": 2,
+          "lost": 4,
+          "artifact_points": 2,
+          "total": 14
+        }
+      ]
+    },
+    {
+      "seed": 2026,
+      "players": 4,
+      "pace": "standard",
+      "strategy": "treasure",
+      "hazards": true,
+      "rounds": 7,
+      "turns": 28,
+      "rescued": 13,
+      "lost": 11,
+      "unresolved": 0,
+      "secured_artifacts": 2,
+      "artifact_points": 5,
+      "total_points": 79,
+      "surge": true,
+      "final_round": 7,
+      "actions": {
+        "Board": 13,
+        "Dispatch": 4,
+        "Emergency raft": 4,
+        "Enter water": 1,
+        "Evacuate": 13,
+        "Recover artifact": 7,
+        "Sail": 23,
+        "Swim": 27,
+        "Walk": 10
+      },
+      "team_scores": [
+        {
+          "team": "Coral",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 0,
+          "total": 17
+        },
+        {
+          "team": "Azure",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 2,
+          "total": 19
+        },
+        {
+          "team": "Gold",
+          "rescued": 4,
+          "lost": 2,
+          "artifact_points": 3,
+          "total": 24
+        },
+        {
+          "team": "Violet",
+          "rescued": 3,
+          "lost": 3,
+          "artifact_points": 0,
+          "total": 19
+        }
+      ]
+    }
+  ]
+}

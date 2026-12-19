@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.3-beta1: Gameplay Balancing
+
+- Introduce Standard pacing: 5 AP per team turn (6 with Rally Orders) and a tide rise every four rounds. Preserve Alpha 8 pacing with `--pace alpha8` and classic-turn compatibility.
+- Use the profile for the visible countdown, AP replenishment, Rally notes and reset. Keep roles, treasure scores, vessel capacity, hazards and Great Surge threshold unchanged.
+- Add a deterministic headless scripted playtest CLI with rescue and nearby-treasure policies, per-team scoring, per-match outcomes and JSON comparison reporting.
+- Include benchmark results across two-, three- and four-team games. Human balance, repeat delivery strategy, role and fleet tuning remain pending.
+- Validation: 231 engine tests including seven new pacing and benchmark tests; 2-, 3-, and 4-team graphical smoke tests; 72 scripted matches.
+
 ## v0.3-alpha8: Catastrophic Endgame
 
 - Introduce the Great Surge with a seeded hidden 45–60% flooding threshold and public stable, unstable and critical stages.

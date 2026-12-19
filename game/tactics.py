@@ -18,7 +18,7 @@ DEFENSIVE_TACTICS = (TacticKind.BEACON, TacticKind.BRACE)
 HAND_LIMIT = 4
 COPIES_PER_TACTIC = 2
 TACTIC_HINTS = MappingProxyType({
-    TacticKind.RALLY: "+1 AP for this Maneuver (5 total).",
+    TacticKind.RALLY: "+1 AP for this Maneuver.",
     TacticKind.ROUTE: "Own crew on land/water: next costly move is 1 AP cheaper.",
     TacticKind.CLEARANCE: "Clear wreckage within 2 hexes of your crew.",
     TacticKind.BEACON: "Automatically cancel one Stalker hit on your swimmer.",

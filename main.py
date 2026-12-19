@@ -1,13 +1,15 @@
-"""Rising Waters: launch the artifact recovery prototype."""
+"""Rising Waters: launch the island evacuation strategy game."""
 import argparse
 from pathlib import Path
 from game import VERSION
+from game.balance import ALPHA8, STANDARD, PACES
 from game.board import DEFAULT_SEED, Hex, generate_board
 from game.deployment import CREW_PER_TEAM
 
 
 def main():
-    parser=argparse.ArgumentParser(description="Rising Waters artifact recovery prototype")
+    parser=argparse.ArgumentParser(description="Rising Waters evacuation strategy game")
+    parser.add_argument("--pace",choices=PACES,default=STANDARD.key,help="standard: 5 AP / 4-round tide; alpha8: 4 AP / 3-round tide")
     parser.add_argument("--seed",type=int,default=DEFAULT_SEED,help="procedural island seed")
     parser.add_argument("--players",type=int,choices=(2,3,4),default=2,help="number of expedition teams")
     parser.add_argument("--auto-deploy",action="store_true",help="start with the crew automatically placed")
@@ -41,7 +43,7 @@ def main():
     view=IslandScene(args.seed,args.players,rising_tide=not args.calm,
                      ocean_events=not (args.calm or args.no_events),
                      structured_turns=not args.classic_turns, discoveries=not args.no_discoveries, creatures=not args.no_creatures,
-                     shared_vessels=not args.legacy_vessels,tactics=not args.no_tactics,specializations=not args.no_specializations,artifacts=not args.no_artifacts,catastrophe=not args.no_catastrophe)
+                     shared_vessels=not args.legacy_vessels,tactics=not args.no_tactics,specializations=not args.no_specializations,artifacts=not args.no_artifacts,catastrophe=not args.no_catastrophe,pace=PACES[args.pace])
     if args.auto_deploy or args.start:
         view.input("f")
     if args.start:
@@ -55,6 +57,7 @@ def main():
         from game.equipment import EquipmentKind as Gear
         from game.scoring import RESCUE_VALUES
         from game.phases import TurnPhase
+        view.pace=ALPHA8  # historical rules for earlier scripted regressions
         view.catastrophe_enabled=False  # previous-version graphical regressions
         view.artifacts_enabled=False
         view.specializations_enabled=False
@@ -1115,11 +1118,20 @@ def main():
         # rescue during the warning, catastrophic board sync and results.
         from math import ceil
         from game.catastrophe import SurgeStage
+        view.pace=STANDARD  # Beta 1 profile also exercises the complete endgame
         view.catastrophe_enabled=True
         view.rising_tide=True;view.ocean_events=False;view.creatures_enabled=False
         view.rebuild(2026);view.input('f');view.input('enter')
         m=view.match
         assert m.surge_stage is SurgeStage.STABLE and not view.surge_banner.enabled
+        assert m.pace==STANDARD and m.turn_budget==5 and m.points==5
+        assert m.tide.interval==4 and "Rise: 4r" in view.tide_text.text
+        assert "Standard" in view.version_text.text and "5 AP ready" in view.active_text.text
+        if args.screenshot:
+            for _ in range(4):
+                app.taskMgr.step();app.graphicsEngine.renderFrame()
+            preview=args.screenshot.with_name(args.screenshot.stem+"_standard"+args.screenshot.suffix)
+            app.win.saveScreenshot(Filename.fromOsSpecific(str(preview.resolve())))
         station,water=next((s.coord,n) for s in m.board.stations for n in s.coord.neighbors()
                             if m.tide.is_water(n) and m.vessel_at(n) is None)
         vid=next(iter(m.vessels));cid="T1-1"
@@ -1153,6 +1165,7 @@ def main():
             if m.phase==TurnPhase.OCEAN_ACTIVITY:view.input('enter')
         while m.round==1:finish_graphical_turn()
         assert m.round==2 and m.surge_stage is SurgeStage.FINAL_ROUND
+        assert m.points==5 and m.turn_budget==5
         assert "FINAL ROUND" in view.surge_detail.text
         if args.screenshot:
             for _ in range(4):
@@ -1188,6 +1201,8 @@ def main():
             app.win.saveScreenshot(Filename.fromOsSpecific(str(preview.resolve())))
         view.input('r');view.input('r')
         assert view.match is None and not view.surge_banner.enabled and not view.flood_visuals
+        view.input("f");view.input("enter")
+        assert view.match.pace==STANDARD and view.match.points==5
         print("GRAPHICS SMOKE TEST PASSED")
         app.destroy()
     else:
