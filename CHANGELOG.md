@@ -1,5 +1,27 @@
 # Changelog
 
+## v0.3: Core Gameplay (2026-12-20)
+
+- Promote accepted RC1 to the stable gameplay baseline, with no gameplay rule
+  or balance changes.
+- Confirm the release identifier, setup guide and development roadmap; prepare
+  the source distribution for local two- to four-team play.
+- RC1 validation: 251 engine tests, 18 seeded legal-action stress matches,
+  two-, three- and four-team graphical smoke tests, and 72 scripted benchmark
+  matches with results identical to Beta 1 Update 2. All six CI jobs passed.
+- The project owner accepted RC1 and requested stable publication. Broader
+  competitive human playtesting continues; menus, saved games, AI, networking
+  and standalone packaging are future work.
+
+## v0.3-rc1: Release Readiness
+
+- Freeze Standard pacing and tuned crew/fleet rules from the accepted Update 2.
+- Add `--version` and a clear dependency-install message before graphics initialization.
+- Cancel pending destructive restarts when a different gameplay, camera or modal command intervenes; retain normal consecutive-key confirmation.
+- Document fresh Windows/PyCharm installation, practice-mode limits and the final acceptance checklist.
+- Add seeded legal-action stress tests and clean-interpreter launch regressions; automate offscreen graphics smoke tests in a separate CI job.
+- At RC1 creation, interactive desktop acceptance and competitive human balance evaluation remained pending. The owner subsequently accepted RC1 for stable publication.
+
 ## v0.3-beta1-update2: Fleet and Hazard Balance
 
 - Add a seeded reserve vessel to three- and four-team matches without moving original boats or crew. Four seats and shared helms are unchanged.
@@ -7,7 +29,7 @@
 - Schedule two rotating marine activation slots per round, independent of team count. Quiet turns retain Ocean Activity and ordinary tide/weather resolution.
 - Display quiet turns and upcoming creatures; suppress unavailable marine range and preserve the original profile via `--fleet-balance beta1`.
 - Add fleet and marine outcome telemetry, paired comparisons and targeted engine/graphics regressions.
-- Validation: 245 engine tests, 2-/3-/4-team offscreen graphical tests, and 72 completed scripted matches. Human competitive playtesting remains pending.
+- Validation: 245 engine tests, 2-/3-/4-team offscreen graphical tests, and 72 completed scripted matches. Accepted and published. Human competitive playtesting remains pending.
 
 ## v0.3-beta1-update1: Character and Treasure Balance
 

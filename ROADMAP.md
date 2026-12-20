@@ -1,6 +1,6 @@
 # Rising Waters development roadmap
 
-Current baseline: **v0.3 Beta 1 Update 1** (published). Candidate: **Beta 1 Update 2** (Fleet and Hazard Balance).
+Current baseline: **v0.3 Stable** (Core Gameplay). Next milestone: **v0.4 Alpha 1** (Main Menu).
 
 ## Core gameplay
 
@@ -17,9 +17,9 @@ Current baseline: **v0.3 Beta 1 Update 1** (published). Candidate: **Beta 1 Upda
 - [x] **v0.3 Alpha 8: Catastrophic Endgame**: original, escalating island-wide emergency, clear warnings and terminal resolution
 - [x] **v0.3 Beta 1: Gameplay Balancing**: Standard pacing accepted; Alpha 8 comparison available.
 - [x] **Beta 1 Update 1: Character and Treasure Balance**: revised public rewards and medical aid accepted and published.
-- [ ] **Beta 1 Update 2: Fleet and Hazard Balance**: additional large-match rescue craft, emergency dispatch, rotating marine cadence and matched-seed comparison; human acceptance pending.
-- [ ] **v0.3 RC1**: desktop acceptance, regression fixes and release readiness
-- [ ] **v0.3**: first stable core gameplay release
+- [x] **Beta 1 Update 2: Fleet and Hazard Balance**: additional large-match rescue craft, emergency dispatch, rotating marine cadence and matched-seed comparison; accepted and published.
+- [x] **v0.3 RC1**: accepted for stable publication; release regression checks passed
+- [x] **v0.3**: stable core gameplay release; no rule or balance changes after RC1
 
 ## Proposed subsequent releases
 
@@ -32,6 +32,8 @@ Current baseline: **v0.3 Beta 1 Update 1** (published). Candidate: **Beta 1 Upda
 | v0.8 | Network multiplayer, synchronized state and reconnection |
 | v0.9 | Performance, accessibility, documentation, standalone packaging and acceptance |
 | v1.0 | Complete public release |
+
+After v0.3 stable, begin v0.4 Alpha 1 with the main menu, new-game configuration (teams, seed and gameplay profiles), controls/help and quit. Further settings, tutorial and save/load follow in separate updates.
 
 Later milestones are proposals, not commitments. Prioritize a complete and enjoyable gameplay loop before major presentation or networking work.
 
