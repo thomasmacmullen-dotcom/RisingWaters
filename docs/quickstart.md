@@ -1,6 +1,6 @@
-# Getting started with Rising Waters v0.3 RC1
+# Getting started with Rising Waters v0.3
 
-RC1 is the source-based release candidate of the original Rising Waters local
+Version 0.3 is the stable source-based release of the original Rising Waters local
 strategy game. It uses Python and Ursina; no standalone installer yet.
 
 ## Fresh Windows installation
@@ -17,7 +17,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe main.py --players 2 --start
 ```
 
-The version command prints `Rising Waters v0.3 RC1`. If `py -3.12` is not
+The version command prints `Rising Waters v0.3`. If `py -3.12` is not
 available, install Python 3.12 or use the full path to your existing Python
 3.12 executable. If already using a working virtual environment, install and
 run using that same interpreter rather than creating another environment.
@@ -63,8 +63,9 @@ flooding, marine creatures and weather, but voluntary swimming still uses
 flotation. There are no saved matches, online sessions or CPU opponents yet;
 players share the same computer. Exit or restart discards the current match.
 
-## Final acceptance
+## Troubleshooting and regression checks
 
-Review the [RC1 checklist](acceptance.md#v03-rc1-release-readiness) before
-publishing v0.3 stable. Report anything unexpected, including the seed, number
+Use the [release acceptance checklist](acceptance.md#v03-rc1-release-readiness)
+to reproduce behaviors. For this stable build the version command prints
+`Rising Waters v0.3`. Report anything unexpected, including the seed, number
 of teams, selected profiles, phase, and the steps that produced the problem.

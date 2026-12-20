@@ -1,6 +1,6 @@
 # Rising Waters development roadmap
 
-Current baseline: **v0.3 Beta 1 Update 2** (accepted and published). Candidate: **v0.3 RC1** (Release Readiness).
+Current baseline: **v0.3 Stable** (Core Gameplay). Next milestone: **v0.4 Alpha 1** (Main Menu).
 
 ## Core gameplay
 
@@ -18,8 +18,8 @@ Current baseline: **v0.3 Beta 1 Update 2** (accepted and published). Candidate: 
 - [x] **v0.3 Beta 1: Gameplay Balancing**: Standard pacing accepted; Alpha 8 comparison available.
 - [x] **Beta 1 Update 1: Character and Treasure Balance**: revised public rewards and medical aid accepted and published.
 - [x] **Beta 1 Update 2: Fleet and Hazard Balance**: additional large-match rescue craft, emergency dispatch, rotating marine cadence and matched-seed comparison; accepted and published.
-- [ ] **v0.3 RC1**: release readiness candidate; final Windows desktop acceptance and CI required
-- [ ] **v0.3**: first stable core gameplay release
+- [x] **v0.3 RC1**: accepted for stable publication; release regression checks passed
+- [x] **v0.3**: stable core gameplay release; no rule or balance changes after RC1
 
 ## Proposed subsequent releases
 

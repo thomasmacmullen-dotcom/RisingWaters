@@ -1,6 +1,6 @@
 # Rising Waters
 
-**Version 0.3 RC1: Release Readiness**
+**Version 0.3: Core Gameplay**
 
 [![Engine tests](https://github.com/thomasmacmullen-dotcom/RisingWaters/actions/workflows/tests.yml/badge.svg)](https://github.com/thomasmacmullen-dotcom/RisingWaters/actions/workflows/tests.yml)
 
@@ -29,14 +29,18 @@ The island erodes and submerges during play, while predictable ocean events cont
 
 ![Crew specialization guide](docs/crew_guide_preview.png)
 
-## Release candidate
+## Stable core gameplay release
 
-RC1 freezes the accepted Beta 1 Update 2 gameplay profiles. It adds launch
-diagnostics, safer restart confirmation, additional regression checks and a
-fresh-install guide. The default remains Standard pace, tuned crew balance and
-tuned fleet balance. This is a local, shared-screen strategy game; no main menu,
-AI opponents, saved matches, standalone installer or network play yet. See
-the [RC1 acceptance checklist](docs/acceptance.md#v03-rc1-release-readiness).
+Version 0.3 establishes the accepted Standard pace, tuned crew balance and tuned
+fleet balance as the stable gameplay baseline. It includes the release candidate's
+launch diagnostics, safer restart confirmation, expanded regression checks and
+fresh-install guide. No rules or balance changes were made after RC1.
+
+This is a source-based, local, shared-screen strategy game for 2–4 players.
+There is no main menu, AI opponent, saved match, standalone installer or
+network play yet. Broader competitive human playtesting remains ongoing.
+See [release readiness and validation](docs/acceptance.md#v03-rc1-release-readiness)
+and the [development roadmap](ROADMAP.md).
 
 ## Beta 1 Update 2: Fleet and hazard balance
 

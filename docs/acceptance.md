@@ -534,7 +534,7 @@ Use [fresh setup instructions](quickstart.md).
 
 | ID | Procedure | Expected result |
 |---|---|---|
-| RC01 | Create a clean Python 3.12 environment; install requirements; run `python main.py --version` | Prints Rising Waters v0.3 RC1; normal launch opens a playable desktop window |
+| RC01 | Create a clean Python 3.12 environment; install requirements; run `python main.py --version` | Prints Rising Waters v0.3 RC1 for RC1 or Rising Waters v0.3 for stable; normal launch opens a playable desktop window |
 | RC02 | Start 2 teams manually; place, undo, autofill and begin | 6 crew per team, 3 boats; no treasure revealed before match start |
 | RC03 | Repeat for 3 and 4 teams | 18/24 crew, 5/6 boats, clear numbered role labels and matching profile |
 | RC04 | Pan, orbit, zoom, Home; select crew, vessel and Tab passengers | Camera returns to normal; selections and action targets stay synchronized |
@@ -564,5 +564,11 @@ interactive Windows testing or broad competitive human balance testing.
   [Update 2 balance report](beta1_update2_balance.md). All 72 matches completed
   and their parsed JSON results (including individual actions, scores and
   outcomes) were exactly identical to the accepted Update 2 reports.
-- PENDING: hosted GitHub Actions checks and interactive Windows desktop
-  acceptance of this candidate. No change to balance based on synthetic runs.
+- PASS: RC1 GitHub Actions push and pull-request workflows each completed
+  successfully, including Windows/Python 3.12 engine tests, Ubuntu/Python
+  3.12 and 3.13 engine tests, and all three offscreen graphical jobs.
+- ACCEPTED: project owner approved RC1 and requested v0.3 publication on
+  December 20, 2026. Individual manual desktop checklist outcomes were not
+  independently recorded; broader competitive human playtesting remains ongoing.
+- Version 0.3 changes only version identification and documentation after RC1;
+  the default game rules and balance are unchanged.

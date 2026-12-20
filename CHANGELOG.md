@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.3: Core Gameplay (2026-12-20)
+
+- Promote accepted RC1 to the stable gameplay baseline, with no gameplay rule
+  or balance changes.
+- Confirm the release identifier, setup guide and development roadmap; prepare
+  the source distribution for local two- to four-team play.
+- RC1 validation: 251 engine tests, 18 seeded legal-action stress matches,
+  two-, three- and four-team graphical smoke tests, and 72 scripted benchmark
+  matches with results identical to Beta 1 Update 2. All six CI jobs passed.
+- The project owner accepted RC1 and requested stable publication. Broader
+  competitive human playtesting continues; menus, saved games, AI, networking
+  and standalone packaging are future work.
+
 ## v0.3-rc1: Release Readiness
 
 - Freeze Standard pacing and tuned crew/fleet rules from the accepted Update 2.
@@ -7,7 +20,7 @@
 - Cancel pending destructive restarts when a different gameplay, camera or modal command intervenes; retain normal consecutive-key confirmation.
 - Document fresh Windows/PyCharm installation, practice-mode limits and the final acceptance checklist.
 - Add seeded legal-action stress tests and clean-interpreter launch regressions; automate offscreen graphics smoke tests in a separate CI job.
-- Final interactive Windows acceptance and competitive human balance evaluation remain pending.
+- At RC1 creation, interactive desktop acceptance and competitive human balance evaluation remained pending. The owner subsequently accepted RC1 for stable publication.
 
 ## v0.3-beta1-update2: Fleet and Hazard Balance
 
