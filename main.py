@@ -5,6 +5,7 @@ from game import VERSION
 from game.balance import ALPHA8, STANDARD, PACES, BASELINE, TUNED, CREW_BALANCES, FLEET_BASELINE, FLEET_TUNED, FLEET_BALANCES
 from game.board import DEFAULT_SEED, Hex, generate_board
 from game.deployment import CREW_PER_TEAM
+from game.configuration import GameConfig
 
 
 def main():
@@ -27,14 +28,20 @@ def main():
     parser.add_argument("--no-tactics",action="store_true",help="disable tactical field notes")
     parser.add_argument("--no-discoveries",action="store_true",help="disable submerged-hex discoveries")
     parser.add_argument("--classic-turns",action="store_true",help="practice with the v0.2 turn flow (no player-selected coastal stress)")
+    parser.add_argument("--direct",action="store_true",help="bypass the menu and enter expedition setup")
+    parser.add_argument("--menu-smoke-test",action="store_true",help=argparse.SUPPRESS)
     parser.add_argument("--smoke-test",action="store_true",help=argparse.SUPPRESS)
     parser.add_argument("--screenshot",type=Path,help=argparse.SUPPRESS)
     args=parser.parse_args()
-    if args.screenshot and not args.smoke_test:
-        parser.error("--screenshot requires --smoke-test")
+    if args.smoke_test and args.menu_smoke_test:
+        parser.error("Choose one smoke test.")
+    offscreen = args.smoke_test or args.menu_smoke_test
+    if args.screenshot and not offscreen:
+        parser.error("--screenshot requires a smoke test")
+    config = GameConfig.from_args(args)
     # Import graphics only after command-line parsing, so --help needs no engine.
     try:
-        if args.smoke_test:
+        if offscreen:
             from panda3d.core import loadPrcFileData
             loadPrcFileData("", "load-display p3headlessgl\naudio-library-name null")
         from ursina import Ursina, window, color, raycast, Vec3
@@ -46,14 +53,24 @@ def main():
     from graphics.island_scene import IslandScene
     app=Ursina(title=f"Rising Waters | v{VERSION}",size=(1280,720),fullscreen=False,
                borderless=False,development_mode=False,editor_ui_enabled=False,
-               window_type='offscreen' if args.smoke_test else 'onscreen')
+               window_type='offscreen' if offscreen else 'onscreen')
     window.color=color.rgb32(17,75,103)
     window.update_aspect_ratio()
-    view=IslandScene(args.seed,args.players,rising_tide=not args.calm,
-                     ocean_events=not (args.calm or args.no_events),
-                     structured_turns=not args.classic_turns, discoveries=not args.no_discoveries, creatures=not args.no_creatures,
-                     shared_vessels=not args.legacy_vessels,tactics=not args.no_tactics,specializations=not args.no_specializations,artifacts=not args.no_artifacts,catastrophe=not args.no_catastrophe,pace=PACES[args.pace],crew_balance=CREW_BALANCES[args.crew_balance],fleet_balance=FLEET_BALANCES[args.fleet_balance])
-    if args.auto_deploy or args.start:
+    if not args.smoke_test:
+        from graphics.application_flow import ApplicationFlow
+        flow = ApplicationFlow(config)
+        if args.menu_smoke_test:
+            from graphics.menu_smoke import run_menu_smoke
+            run_menu_smoke(app, flow, config, args.screenshot)
+            app.destroy()
+            return
+        if args.direct or args.start or args.auto_deploy:
+            flow.start(config, start_match=args.start)
+        app.run()
+        return
+    # Retain the full v0.3 direct graphical regression path.
+    view=IslandScene(**config.scene_kwargs())
+    if config.auto_deploy:
         view.input("f")
     if args.start:
         view.input("enter")

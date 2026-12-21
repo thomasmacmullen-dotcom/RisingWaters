@@ -53,8 +53,8 @@ class CrewTag:
 
 class CrewIdentityOverlay(Entity):
     """One tag for each on-board member; passenger tags expand only on selection."""
-    def __init__(self):
-        super().__init__(parent=camera.ui,z=.08)
+    def __init__(self,parent=None):
+        super().__init__(parent=camera.ui if parent is None else parent,z=.08)
         self.role_tags={}
 
     def clear(self):

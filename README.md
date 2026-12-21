@@ -1,6 +1,8 @@
 # Rising Waters
 
-**Version 0.3: Core Gameplay**
+**Version 0.4 Alpha 1: Main Menu (development candidate)**
+
+The latest stable release remains **v0.3: Core Gameplay**.
 
 [![Engine tests](https://github.com/thomasmacmullen-dotcom/RisingWaters/actions/workflows/tests.yml/badge.svg)](https://github.com/thomasmacmullen-dotcom/RisingWaters/actions/workflows/tests.yml)
 
@@ -29,16 +31,40 @@ The island erodes and submerges during play, while predictable ocean events cont
 
 ![Crew specialization guide](docs/crew_guide_preview.png)
 
-## Stable core gameplay release
+## v0.4 Alpha 1: Main Menu
 
-Version 0.3 establishes the accepted Standard pace, tuned crew balance and tuned
-fleet balance as the stable gameplay baseline. It includes the release candidate's
-launch diagnostics, safer restart confirmation, expanded regression checks and
-fresh-install guide. No rules or balance changes were made after RC1.
+![Main menu](docs/main_menu_preview.png)
 
+![New expedition configuration](docs/new_game_preview.png)
+
+Launch with `python main.py` (no command-line parameters required). Choose New
+Game, Controls & Help, or Quit. New Game provides a seed field and random seed
+button, two to four teams, independent pace, crew and fleet profiles, Full Hazards
+or Calm Practice, and manual or auto-fill deployment. Standard, Tuned and Rescue
+Fleet are the accepted v0.3 defaults. Begin Setup opens the actual board; F fills
+remaining placements and Enter begins the match. Auto-fill also waits for Enter.
+
+Esc closes the current gameplay panel first. Otherwise it opens a confirmation
+screen, which pauses and hides the board; Continue Playing restores the same
+match, while Return to Menu discards it. The menu retains configuration choices,
+but never retains match progress. Quit exits from the title screen.
+`--direct` bypasses the menu for manual setup; `--auto-deploy` and `--start`
+continue to bypass it with their original semantics. Launch flags initialize menu
+choices when it is shown, and additional diagnostic rule flags remain active.
+
+This alpha focuses on the application flow and presentation. No gameplay or
+balance rules have changed. Version 0.3 remains the published stable baseline
+until this candidate passes desktop acceptance. There is no AI opponent, saved
+match, standalone installer or network play yet. See [Alpha 1 acceptance](docs/acceptance.md#v04-alpha-1-main-menu).
+
+## Stable core gameplay baseline
+
+Version 0.3 establishes Standard pace, tuned crew balance and tuned fleet balance
+as the stable gameplay baseline. It includes release candidate launch diagnostics,
+safer restart confirmation, expanded regression checks and the fresh-install
+guide. No rules or balance changes were made after RC1.
 This is a source-based, local, shared-screen strategy game for 2–4 players.
-There is no main menu, AI opponent, saved match, standalone installer or
-network play yet. Broader competitive human playtesting remains ongoing.
+Broader competitive human playtesting remains ongoing.
 See [release readiness and validation](docs/acceptance.md#v03-rc1-release-readiness)
 and the [development roadmap](ROADMAP.md).
 
@@ -241,17 +267,18 @@ Extract the ZIP, open the RisingWaters directory in PyCharm, and run:
 
 ```powershell
 python -m pip install -r requirements.txt
-python main.py --players 2 --start
+python main.py
 ```
 
+Choose New Game and Begin Setup, or run `python main.py --players 2 --start` for immediate play.
 Press Enter to advance through each phase, not to skip the entire turn. In Coastal Collapse,
 click a highlighted eligible hex and press Enter to apply stress. During Ocean Activity,
 press Enter to activate the forecast creature if scheduled, resolve the turn and advance. With two players, eight completed turns
 (four rounds in Standard; six turns with Alpha 8 pacing) cause the first automatic water-level rise, but player-selected
 coastal collapse can flood land earlier. To manually choose deployment, run
-`python main.py`, place crew with Space, fill remaining slots with F and press Enter.
+`python main.py --direct` or choose manual deployment in New Game, place crew with Space, fill remaining slots with F and press Enter.
 
-Optional flags: `--pace standard|alpha8`, `--crew-balance tuned|beta1`, `--fleet-balance tuned|beta1`, `--seed 42`, `--players 2|3|4`, `--auto-deploy` (fill setup but wait to start),
+Optional flags: `--direct` (skip the main menu), `--pace standard|alpha8`, `--crew-balance tuned|beta1`, `--fleet-balance tuned|beta1`, `--seed 42`, `--players 2|3|4`, `--auto-deploy` (fill setup but wait to start),
 `--start` (fill and start), `--no-events` (keep both forms of erosion, disable ocean
 weather events, but still permit creatures), `--no-creatures` (disable mobile threats), `--no-discoveries` (keep phase structure and flooding without discoveries), `--no-tactics` (restore the Alpha 4 discovery distribution), `--no-specializations` (restore Alpha 5 crew abilities and movement), `--no-catastrophe` (retains gradual flooding without a terminal surge), `--no-artifacts` (disable artifact recovery and scoring), `--legacy-vessels` (Alpha 3 open-helm rules, no direct transfers or voluntary abandonment), `--calm` (disable all flooding, weather and marine threats), and
 `--classic-turns` (the v0.2 Alpha 4 turn flow, with automatic tide only and one Enter
@@ -894,7 +921,7 @@ the selected hex. Tab cycles the selected boat and your own passengers.
 | Arrows | Orbit / tilt | Orbit / tilt |
 | Mouse wheel | Zoom | Zoom |
 | Home | Reset camera | Reset camera |
-| Esc | Quit | Close scorecard, crew guide or field-note panel if open; otherwise quit |
+| Esc | Request main menu (confirmation) | Close scorecard, crew guide or field-note panel if open; otherwise request main menu (confirmation) |
 
 An intervening selection, camera command, panel command or other gameplay control cancels a pending restart. Key release does not cancel it.
 
@@ -979,4 +1006,4 @@ Desktop interaction still needs manual acceptance testing.
 
 ## Next milestone
 
-**v0.3 Beta 1 acceptance and balancing updates.** Evaluate full human matches and repeat treasure expeditions, then tune roles, vessels, scoring or catastrophe timing only where evidence supports a change.
+**v0.4 Alpha 1 acceptance.** Verify menu navigation, configuration, deployment, safe return-to-menu and complete gameplay on the v0.3 rules. Later v0.4 updates will add settings, a tutorial, event history and save/load. Broader human balance testing remains ongoing.
