@@ -10,8 +10,8 @@ GOLD = color.rgb32(255, 210, 120)
 
 
 class Scorecard(Entity):
-    def __init__(self, close, replay):
-        super().__init__(parent=camera.ui, z=-.12, enabled=False)
+    def __init__(self, close, replay, parent=None):
+        super().__init__(parent=camera.ui if parent is None else parent, z=-.12, enabled=False)
         self.shade = Entity(parent=self, model='quad', scale=(2, 1.1),
                             color=color.rgba32(4, 16, 25, 210), z=.06)
         Entity(parent=self, model='quad', scale=(1.24,.82), color=color.rgb32(13,32,44), z=.03)

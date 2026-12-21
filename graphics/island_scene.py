@@ -40,8 +40,10 @@ HEIGHT = {Terrain.SEA: 0, Terrain.LOWLAND: .32, Terrain.GRASSLAND: .72,
           Terrain.HIGHLAND: 1.16, Terrain.PEAK: 1.72, Terrain.STATION: .12}
 
 class IslandScene(Entity):
-    def __init__(self, seed, players=2, rising_tide=True, ocean_events=True, structured_turns=True, discoveries=True, creatures=True, shared_vessels=True, tactics=True, specializations=True, artifacts=True, catastrophe=True, pace=STANDARD, crew_balance=TUNED, fleet_balance=FLEET_TUNED, **kwargs):
+    def __init__(self, seed, players=2, rising_tide=True, ocean_events=True, structured_turns=True, discoveries=True, creatures=True, shared_vessels=True, tactics=True, specializations=True, artifacts=True, catastrophe=True, pace=STANDARD, crew_balance=TUNED, fleet_balance=FLEET_TUNED, on_menu=None, **kwargs):
         super().__init__(**kwargs)
+        self.on_menu = on_menu
+        self.ui_root = Entity(parent=camera.ui)
         self.players = players
         self.rising_tide = rising_tide
         self.ocean_events = ocean_events
@@ -65,17 +67,23 @@ class IslandScene(Entity):
         self.pitch = 55
         self.zoom = 28
         self._create_hud()
-        self.scorecard=Scorecard(self._hide_scorecard,self._replay)
-        self.tactical_panel=TacticalPanel(self._hide_tactics,self._choose_tactic)
-        self.role_panel=RolePanel(self._hide_roles)
-        self.crew_identity=CrewIdentityOverlay()
+        self.scorecard=Scorecard(self._hide_scorecard,self._replay,parent=self.ui_root)
+        self.tactical_panel=TacticalPanel(self._hide_tactics,self._choose_tactic,parent=self.ui_root)
+        self.role_panel=RolePanel(self._hide_roles,parent=self.ui_root)
+        self.crew_identity=CrewIdentityOverlay(parent=self.ui_root)
         self.rebuild(seed)
         self.reset_camera()
 
+    def dispose(self):
+        """Remove this expedition and its separately parented screen UI."""
+        self.crew_identity.clear()
+        destroy(self.ui_root)
+        destroy(self)
+
     def _create_hud(self):
-        self.hud_left = Entity(parent=camera.ui)
-        self.hud_right = Entity(parent=camera.ui)
-        self.hud_bottom = Entity(parent=camera.ui)
+        self.hud_left = Entity(parent=self.ui_root)
+        self.hud_right = Entity(parent=self.ui_root)
+        self.hud_bottom = Entity(parent=self.ui_root)
         self.left_panel = Entity(parent=self.hud_left, model='quad', origin=(-.5,.5),
                                  scale=(.37,.80), color=color.rgba32(11,30,43,235), z=.03)
         self.right_panel = Entity(parent=self.hud_right, model='quad', origin=(.5,.5),
@@ -147,7 +155,7 @@ class IslandScene(Entity):
                                      scale=(1.43,.13),color=color.rgba32(11,30,43,235),z=.03)
         self.controls = Text(parent=self.hud_bottom,origin=(0,0),scale=.82,y=.094,
                              text="Click: inspect   |   Space: deploy   |   F: auto-fill   |   Backspace: undo   |   Enter: lock\n"
-                                  "2/3/4: teams   |   N: next seed   |   R: reset setup   |   I: crew guide   |   Esc: quit\n"
+                                  "2/3/4: teams   |   N: next seed   |   R: reset setup   |   I: crew guide   |   Esc: menu\n"
                                   "WASD: pan   |   Arrows: orbit / tilt   |   Scroll: zoom   |   Home: camera",
                              color=color.rgb32(237,248,244))
         self.status_text=Text(parent=self.hud_bottom,origin=(0,0),scale=.78,y=.018,
@@ -339,7 +347,7 @@ class IslandScene(Entity):
         self.last_event_text.text=""
         self.setup_header.text="EXPEDITION SETUP"
         self.controls.text=("Click: inspect   |   Space: deploy   |   F: auto-fill   |   Backspace: undo   |   Enter: start\n"
-                            "2/3/4: teams   |   N: next seed   |   R: reset setup   |   I: crew guide   |   Esc: quit\n"
+                            "2/3/4: teams   |   N: next seed   |   R: reset setup   |   I: crew guide   |   Esc: menu\n"
                             "WASD: pan   |   Arrows: orbit / tilt   |   Scroll: zoom   |   Home: camera")
         self.actor_text.text="Choose an open land hex."
         self._refresh_setup("Select a land hex, then press Space.")
@@ -619,7 +627,7 @@ class IslandScene(Entity):
         self.setup_header.text="MANEUVER / TIDE"
         self.controls.text=("Click: select / move   |   Tab: cycle boat / crew   |   C: clear   |   V: forecast   |   O: scores   |   Enter: end turn\n"
                             "5-9: equipment   |   Green / amber / violet: 1 / 2 / 3 AP   |   R/N/2/3/4 twice: reset\n"
-                            "WASD: pan   |   Arrows: orbit / tilt   |   Scroll: zoom   |   Home: camera   |   Esc: quit")
+                            "WASD: pan   |   Arrows: orbit / tilt   |   Scroll: zoom   |   Home: camera   |   Esc: menu")
         self._sync_tide()
         self._sync_ocean()
         self._sync_pieces()
@@ -928,7 +936,7 @@ class IslandScene(Entity):
         if match.artifacts_enabled and phase is TurnPhase.MANEUVER:
             line2=line2.replace("G: recover","G: supplies").replace("V: weather","V: forecast")+" | J: treasure | P: deposit"
         self.controls.text=(line1+"\n"+line2+"\n"
-                            "WASD: pan   |   Arrows: orbit / tilt   |   Scroll: zoom   |   Home: camera   |   Esc: quit")
+                            "WASD: pan   |   Arrows: orbit / tilt   |   Scroll: zoom   |   Home: camera   |   Esc: menu")
 
     def _clear_selection(self):
         self.artifact_mode=False
@@ -1579,7 +1587,10 @@ class IslandScene(Entity):
         elif key=='home':
             self.reset_camera()
         elif key=='escape':
-            application.quit()
+            if self.on_menu is not None:
+                self.on_menu()
+            else:
+                application.quit()
 
     def update(self):
         if self.role_panel.enabled:

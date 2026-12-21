@@ -1,7 +1,8 @@
-# Getting started with Rising Waters v0.3
+# Getting started with Rising Waters v0.4 Alpha 1
 
-Version 0.3 is the stable source-based release of the original Rising Waters local
-strategy game. It uses Python and Ursina; no standalone installer yet.
+Version 0.4 Alpha 1 is the main-menu development candidate based on the stable
+v0.3 rules of the original Rising Waters local strategy game. It uses Python and
+Ursina; no standalone installer yet.
 
 ## Fresh Windows installation
 
@@ -14,10 +15,10 @@ strategy game. It uses Python and Ursina; no standalone installer yet.
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe main.py --version
-.\.venv\Scripts\python.exe main.py --players 2 --start
+.\.venv\Scripts\python.exe main.py
 ```
 
-The version command prints `Rising Waters v0.3`. If `py -3.12` is not
+The version command prints `Rising Waters v0.4 Alpha 1`. If `py -3.12` is not
 available, install Python 3.12 or use the full path to your existing Python
 3.12 executable. If already using a working virtual environment, install and
 run using that same interpreter rather than creating another environment.
@@ -28,11 +29,16 @@ Open the extracted project directory as a project. In Settings > Project >
 Python Interpreter, select your existing working interpreter, or the
 `.venv\Scripts\python.exe` created above. In a Python run configuration, choose
 `main.py` as the script, the project directory as working directory, and
-`--players 2 --start` as parameters for immediate play. Remove `--start` to
-deploy manually. If a missing Ursina error appears, install requirements with
+leave parameters blank for the main menu, or use `--players 2 --start` for
+immediate play. Use `--direct` to bypass the menu and deploy manually. If a missing Ursina error appears, install requirements with
 the **same** Python interpreter selected by the run configuration.
 
 ## Start and play
+
+- Choose New Game, then your number of teams, island seed (or Random),
+  gameplay profiles, hazard scenario and manual/auto-fill deployment.
+  Begin Setup opens the board. Controls & Help explains the keys before play.
+  Esc returns from the configuration or help screen.
 
 - In setup, click an eligible tile then press Space to deploy the current
   crew member; Backspace undoes the last placement. F fills remaining slots.
@@ -51,7 +57,9 @@ the **same** Python interpreter selected by the run configuration.
   Equipment uses 5 through 9. V shows forecast, M shows next creature range
   when scheduled. C clears targeting.
 - WASD pans, arrows orbit and tilt, mouse wheel zooms, Home restores the camera.
-- Esc closes an open panel or exits. In a match press R twice consecutively
+- Esc closes an open panel or requests a return to the main menu. Choose
+  Continue Playing (or Esc) to resume; Return to Menu discards the match.
+  In a match press R twice consecutively
   to reset, N twice for a new seed, or 2/3/4 twice to change team count.
   An intervening gameplay, camera or panel command cancels confirmation.
 
@@ -65,7 +73,7 @@ players share the same computer. Exit or restart discards the current match.
 
 ## Troubleshooting and regression checks
 
-Use the [release acceptance checklist](acceptance.md#v03-rc1-release-readiness)
-to reproduce behaviors. For this stable build the version command prints
-`Rising Waters v0.3`. Report anything unexpected, including the seed, number
+Use the [Alpha 1 acceptance checklist](acceptance.md#v04-alpha-1-main-menu)
+to reproduce behaviors. For this candidate the version command prints
+`Rising Waters v0.4 Alpha 1`. Report anything unexpected, including the seed, number
 of teams, selected profiles, phase, and the steps that produced the problem.

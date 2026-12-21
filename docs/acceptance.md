@@ -1,4 +1,27 @@
-# Rising Waters v0.3 Beta 1 acceptance checklist
+# Rising Waters acceptance checklist
+
+## v0.4 Alpha 1: Main Menu
+
+Use the candidate source on a working Python 3.12/Ursina installation.
+
+- [ ] Run `python main.py --version`; expect `Rising Waters v0.4 Alpha 1`.
+- [ ] Run `python main.py` without parameters. Verify the title screen, version, New Game, Controls & Help and Quit. Resize the window and check readability.
+- [ ] Open Controls & Help, read both columns, return using Back or Esc.
+- [ ] Choose New Game. Verify the default 2 teams, island 2026, Standard pace, Tuned crew, Rescue Fleet, Full Hazards and Manual settings.
+- [ ] Clear the seed field or enter invalid text; Begin Setup must remain on the configuration screen with a useful error. Random should replace the text. A signed integer is valid.
+- [ ] Select four teams, seed 42 and manual deployment; Begin Setup must show an empty 24-crew placement board. Use F then Enter; confirm Standard 5 AP, six vessels and normal hazards.
+- [ ] Open I, then Esc: it must close only the guide. Esc again requests return to menu. Continue Playing or Esc resumes the exact board and phase.
+- [ ] Press Esc and choose Return to Menu. Check that no old HUD, crew labels or board entities remain visible. Open New Game again; previous configuration is retained.
+- [ ] Change to three teams, seed -731, original balance profiles, Alpha 8 pace, Calm Practice and Auto-fill. Begin Setup must show all 18 crew placed; Enter starts a 4 AP calm practice match with the original fleet.
+- [ ] Return to menu and launch another Standard full-hazard match; verify clean placements and no retained previous scores, tide, events, crew or artifact state.
+- [ ] Verify `--direct` opens manual setup, `--auto-deploy` opens filled setup and `--start` begins immediate play. Quit from title screen exits normally.
+- [ ] Play a complete v0.3-rules human match.
+
+Automated: `python -m unittest discover -s tests -v`, then `python main.py --players 2 --menu-smoke-test` (also 3 and 4), plus the existing `--smoke-test` suite. The graphical tests use an offscreen renderer.
+
+For historical sections that previously used a bare `python main.py` for manual placement, choose New Game / Begin Setup with the requested options or add `--direct`.
+
+## Historical v0.3 regression checks
 
 For historical checks below that specify legacy crew/treasure values, launch with
 `--crew-balance beta1`. The default tuned values are tested in the Update 1
